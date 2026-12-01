@@ -1320,16 +1320,51 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     display: none !important;
 }
 
-#headerSearchIcon {
-    font-size: 14px !important;
-    margin-right: 6px !important;
-    cursor: pointer !important;
-    opacity: 0.7 !important;
-    transition: opacity 0.2s ease !important;
+/* Only suppress the legacy duplicate while Ratings supplies an inline search field. */
+@media screen and (min-width: 1101px) {
+    .ratings-search-mounted .headerRight .headerSearchButton {
+        display: none !important;
+    }
 }
 
-#headerSearchIcon:hover {
-    opacity: 1 !important;
+#headerSearchIcon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 4px;
+    padding: 0;
+    margin-right: 6px !important;
+    width: 24px;
+    height: 24px;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0.75;
+}
+
+#headerSearchIcon:hover,
+#headerSearchIcon:focus-visible {
+    opacity: 1;
+}
+
+#headerSearchIcon svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+}
+
+#headerSearchIcon .ratings-search-clear,
+#headerSearchField.ratings-search-typed .ratings-search-glyph {
+    display: none;
+}
+
+#headerSearchField.ratings-search-typed .ratings-search-clear {
+    display: block;
 }
 
 #headerSearchInput {
@@ -1469,8 +1504,8 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
 /* Search Dropdown Results */
 #searchDropdown {
     position: fixed !important;
-    min-width: 350px !important;
-    max-width: 450px !important;
+    box-sizing: border-box !important;
+    width: min(400px, calc(100vw - 16px)) !important;
     max-height: 70vh !important;
     overflow-y: auto !important;
     background: #1e1e1e !important;
@@ -1564,13 +1599,6 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
 }
 
 @media screen and (max-width: 925px) {
-    #searchDropdown {
-        min-width: 280px !important;
-        max-width: 320px !important;
-        left: 0 !important;
-        right: auto !important;
-    }
-
     #searchDropdown .dropdown-item-image {
         width: 40px !important;
         height: 58px !important;
@@ -10649,7 +10677,7 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     display: none !important;
 }
 
-@media screen and (max-width: 768px) {
+@media screen and (max-width: 1100px) {
     #ratingsMenuToggle {
         display: inline-flex !important;
         align-items: center !important;
@@ -10657,8 +10685,8 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
         /* Deliberately smaller than Jellyfin's own 46px header buttons. This is a disclosure
            arrow, not a peer of Cast and Search, and at their size it read as the heaviest thing
            in the header. */
-        width: 32px !important;
-        height: 32px !important;
+        width: 38px !important;
+        height: 38px !important;
         padding: 0 !important;
         margin: 0 !important;
         flex-shrink: 0 !important;
@@ -10743,33 +10771,28 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
         background: rgb(28, 28, 28) !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6) !important;
+        box-sizing: border-box !important;
+        width: max-content !important;
+        max-width: calc(100vw - 16px) !important;
         max-height: 70vh !important;
         overflow-y: auto !important;
         overflow-x: hidden !important;
         z-index: 100000 !important;
     }
 
-    /* One row, always. nowrap plus a shrinkable search field means the strip cannot spill onto a
-       second line however many buttons an install ends up with - it squeezes instead. */
     #ratingsButtonGroup.ratings-menu-open {
         display: flex !important;
-        flex-wrap: nowrap !important;
-        gap: 3px !important;
-        /* Horizontal padding at least the corner radius. At 6px the last icon sat inside the
-           curve of the 12px rounded end and looked like it was bleeding into it. */
-        padding: 6px 12px !important;
+        gap: 4px !important;
+        padding: 8px !important;
     }
 
-    /* Buttons size to their icon. The forced 100% width / 190px min-width that went with the
-       vertical list is what made each one a full-width row. Padding is tight here so eight of
-       them plus the search field clear a 360px screen. */
     #ratingsButtonGroup.ratings-menu-open > button,
     #ratingsButtonGroup.ratings-menu-open > .ratingsGroupBtn,
     #ratingsButtonGroup.ratings-menu-open > div {
         width: auto !important;
-        min-width: unset !important;
+        min-width: 36px !important;
         height: auto !important;
-        min-height: unset !important;
+        min-height: 36px !important;
         flex: 0 0 auto !important;
         justify-content: center !important;
         border-radius: 8px !important;
@@ -10784,21 +10807,14 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
         height: 19px !important;
     }
 
-    /* Search sits inline at the left of the strip and gives up width first. It used to take a
-       full line of its own, which pushed the icons onto a second row - on a 400px phone that
-       stranded a single chat icon alone on the line below. Shrinking it instead fits all eight
-       controls across one row. This also overrides the narrow-screen collapse-to-icon rules,
-       which exist for the cramped header and would be wrong inside a panel. */
     #ratingsButtonGroup.ratings-menu-open #headerSearchField {
         position: static !important;
-        left: auto !important;
-        right: auto !important;
-        /* Shrinkable to nothing so the icons always win the space they need. */
-        flex: 1 1 auto !important;
-        width: auto !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
         min-width: 0 !important;
-        max-width: 130px !important;
+        max-width: none !important;
         padding: 4px 8px !important;
+        box-sizing: border-box !important;
         background: rgba(255, 255, 255, 0.1) !important;
     }
 

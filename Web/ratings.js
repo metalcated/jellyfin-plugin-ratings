@@ -215,7 +215,7 @@
                 sortByLocalRating: 'Local Rating', sortByPersonalRating: 'Personal Rating', sortByImdb: 'IMDB', sortByReleaseDate: 'Release Date', sortByNewlyAdded: 'Newly Added',
                 newEpisode: '+1 episode', newEpisodes: '+{count} episodes', typeMovie: 'Movie', typeSeries: 'Series', typeAnime: 'Anime', typeOther: 'Other',
                 timeAgo: 'ago', timeJustNow: 'just now', timeMinutes: 'min', timeHours: 'h', timeDays: 'd',
-                mediaManagement: 'Media', mediaManagementTitle: 'Media Management', mediaSearch: 'Search...', mediaTypeAll: 'All Types', mediaTypeMovie: 'Movies', mediaTypeSeries: 'Series',
+                mediaManagement: 'Media', mediaManagementTitle: 'Media Management', mediaSearch: 'Search...', clearSearch: 'Clear search', mediaTypeAll: 'All Types', mediaTypeMovie: 'Movies', mediaTypeSeries: 'Series',
                 mediaSortBy: 'Sort by', mediaSortTitle: 'Title', mediaSortYear: 'Year', mediaSortRating: 'Rating', mediaSortPlays: 'Plays', mediaSortSize: 'Size',
                 mediaSortDateAdded: 'Date Added', mediaSortPlayCount: 'Plays', mediaSortWatchTime: 'Watch Time', mediaLoading: 'Loading media...', mediaNoResults: 'No media found', mediaError: 'Error loading media',
                 mediaScheduleDelete: 'Schedule Delete', mediaCancelDelete: 'Cancel Deletion', mediaDeleteIn: 'Delete in', mediaLeavingIn: 'Leaving in',
@@ -669,7 +669,7 @@
             this.initMobileMenu();
 
             // Initialize buttons in order: search first, language right after, then others
-            this.initSearchField();
+            this.initSearchField(config);
             this.initLanguageButton();
             this.initNotificationToggle();
 
@@ -3331,8 +3331,7 @@
                 }
             };
 
-            // Initial attempt after short delay
-            setTimeout(tryInit, 1500);
+            tryInit();
 
             // Also try on page visibility change (when user returns to tab)
             document.addEventListener('visibilitychange', () => {
@@ -11986,278 +11985,130 @@
         /**
          * Initialize search field in header
          */
-        initSearchField: function () {
-            const self = this;
-            try {
-                // Check if already exists
-                if (document.getElementById('headerSearchField')) {
+        initSearchField: function (config) {
+            if (config.ShowSearchButton === false || this._headerSearchField) {
+                return;
+            }
+
+            this.searchExcludeEpisodes = config.SearchExcludeEpisodes !== false;
+
+            const searchContainer = document.createElement('div');
+            searchContainer.id = 'headerSearchField';
+            searchContainer.setAttribute('role', 'search');
+
+            const searchInput = document.createElement('input');
+            searchInput.type = 'text';
+            searchInput.inputMode = 'search';
+            searchInput.placeholder = this.t('mediaSearch');
+            searchInput.id = 'headerSearchInput';
+            searchInput.autocomplete = 'off';
+            searchInput.setAttribute('autocorrect', 'off');
+            searchInput.setAttribute('autocapitalize', 'off');
+            searchInput.setAttribute('spellcheck', 'false');
+            searchInput.setAttribute('aria-label', searchInput.placeholder);
+            searchInput.setAttribute('aria-controls', 'searchDropdown');
+
+            const searchIcon = document.createElement('button');
+            searchIcon.type = 'button';
+            searchIcon.id = 'headerSearchIcon';
+            searchIcon.innerHTML =
+                '<svg class="ratings-search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>' +
+                '<svg class="ratings-search-clear" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+
+            const searchDropdown = document.createElement('div');
+            searchDropdown.id = 'searchDropdown';
+            document.body.appendChild(searchDropdown);
+
+            searchContainer.append(searchIcon, searchInput);
+            this._headerSearchField = searchContainer;
+            this._headerGroup.prepend(searchContainer);
+            this._placeHeaderGroup();
+
+            let searchTimeout;
+            const updateIcon = () => {
+                const hasQuery = !!searchInput.value.trim();
+                searchContainer.classList.toggle('ratings-search-typed', hasQuery);
+                searchIcon.setAttribute('aria-label', hasQuery ? this.t('clearSearch') : searchInput.placeholder);
+            };
+            updateIcon();
+
+            const resetSearch = () => {
+                clearTimeout(searchTimeout);
+                this._headerSearchRequest?.abort();
+                const hadQuery = !!searchInput.value;
+                if (hadQuery) {
+                    searchInput.value = '';
+                    updateIcon();
+                    this.filterCurrentPageContent('');
+                }
+                this.hideSearchDropdown();
+                this.clearFullLibrarySearch();
+            };
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(searchTimeout);
+                this._headerSearchRequest?.abort();
+                updateIcon();
+                const query = searchInput.value.trim();
+                if (!query) {
+                    this.hideSearchDropdown();
                     return;
                 }
 
-                // Check config if search button should be shown (uses cached config)
-                const checkConfigAndCreate = () => {
-                    self.getConfig().then(config => {
-                        if (config.ShowSearchButton === false) {
-                            return; // Don't create search field
-                        }
-                        self.searchExcludeEpisodes = config.SearchExcludeEpisodes !== false;
-                        createSearchField();
-                    });
-                };
+                const loading = document.createElement('div');
+                loading.className = 'dropdown-loading';
+                loading.textContent = this.t('searching');
+                searchDropdown.textContent = '';
+                searchDropdown.appendChild(loading);
+                searchDropdown.classList.add('visible');
+                this.positionSearchDropdown();
+                searchTimeout = setTimeout(() => this.searchLibraryDropdown(query), 300);
+            });
 
-                // Wait for DOM to be ready
-                const createSearchField = () => {
-                    try {
-                        // Check if already exists
-                        if (document.getElementById('headerSearchField')) {
-                            return;
-                        }
-
-                        // Hide Jellyfin's native search button (only when Ratings search is enabled)
-                        const hideJellyfinSearch = () => {
-                            const searchBtn = document.querySelector('.headerSearchButton');
-                            if (searchBtn) {
-                                searchBtn.style.display = 'none';
-                            }
-                        };
-                        hideJellyfinSearch();
-
-                        // Keep it hidden during SPA navigation
-                        const searchObserver = new MutationObserver(hideJellyfinSearch);
-                        searchObserver.observe(document.body, { childList: true, subtree: true });
-
-                        // Create search container
-                        const searchContainer = document.createElement('div');
-                        searchContainer.id = 'headerSearchField';
-
-                        // Create search input
-                        const searchInput = document.createElement('input');
-                        searchInput.type = 'text';
-                        searchInput.placeholder = self.t('mediaSearch');
-                        searchInput.id = 'headerSearchInput';
-                        searchInput.autocomplete = 'off';
-                        searchInput.setAttribute('autocomplete', 'off');
-                        searchInput.setAttribute('autocorrect', 'off');
-                        searchInput.setAttribute('autocapitalize', 'off');
-                        searchInput.setAttribute('spellcheck', 'false');
-
-                        // Create search icon
-                        const searchIcon = document.createElement('span');
-                        searchIcon.id = 'headerSearchIcon';
-                        searchIcon.innerHTML = '🔍';
-
-                        // Create dropdown container - append to body to avoid stacking context issues
-                        const searchDropdown = document.createElement('div');
-                        searchDropdown.id = 'searchDropdown';
-                        document.body.appendChild(searchDropdown);
-
-                        // Append elements to search container
-                        searchContainer.appendChild(searchIcon);
-                        searchContainer.appendChild(searchInput);
-
-                        // Append to button group
-                        const buttonGroup = document.getElementById('ratingsButtonGroup');
-                        if (buttonGroup) {
-                            buttonGroup.appendChild(searchContainer);
-                        } else {
-                            // Fallback when the group is missing. resolveHeaderSlot, not
-                            // .headerRight: on Jellyfin 12 that element is the collapsed
-                            // legacy header and anything put in it is invisible.
-                            const slot = RatingsPlugin.resolveHeaderSlot();
-                            const headerRight = slot && slot.el;
-                            if (headerRight) {
-                                headerRight.insertBefore(searchContainer, headerRight.firstChild);
-                            } else {
-                                document.body.appendChild(searchContainer);
-                            }
-                        }
-
-                        // Trigger responsive scaling after element is added (fixes mobile positioning)
-                        setTimeout(() => {
-                            if (typeof self.triggerResponsiveUpdate === 'function') {
-                                self.triggerResponsiveUpdate();
-                            }
-                        }, 100);
-
-                        // Real-time search with dropdown
-                        let searchTimeout;
-                        searchInput.addEventListener('input', function() {
-                            // Update icon based on input
-                            if (searchInput.value.trim()) {
-                                searchIcon.innerHTML = '✕';
-                                searchIcon.style.fontSize = '20px';
-                            } else {
-                                searchIcon.innerHTML = '🔍';
-                                searchIcon.style.fontSize = '18px';
-                            }
-
-                            clearTimeout(searchTimeout);
-                            const query = searchInput.value.trim();
-
-                            if (!query) {
-                                // Hide dropdown when empty
-                                self.hideSearchDropdown();
-                                return;
-                            }
-
-                            // Show loading state and position dropdown
-                            searchDropdown.innerHTML = '<div class="dropdown-loading">' + RatingsPlugin.t('searching') + '</div>';
-                            searchDropdown.classList.add('visible');
-                            self.positionSearchDropdown();
-
-                            searchTimeout = setTimeout(() => {
-                                // Search entire library and show in dropdown
-                                self.searchLibraryDropdown(query);
-                            }, 300); // Debounce for performance
-                        });
-
-                        // Handle enter key - trigger native Jellyfin search
-                        searchInput.addEventListener('keypress', function(e) {
-                            if (e.key === 'Enter') {
-                                const query = searchInput.value.trim();
-                                if (query) {
-                                    self.hideSearchDropdown();
-                                    // Navigate to Jellyfin's native search results page
-                                    window.location.href = '#!/search.html?query=' + encodeURIComponent(query);
-                                }
-                            }
-                        });
-
-                        // Handle escape key - close dropdown
-                        searchInput.addEventListener('keydown', function(e) {
-                            if (e.key === 'Escape') {
-                                self.hideSearchDropdown();
-                                searchInput.blur();
-                            }
-                        });
-
-                        // Handle icon click - clear search or focus
-                        searchIcon.addEventListener('click', function() {
-                            if (searchInput.value.trim()) {
-                                searchInput.value = '';
-                                searchIcon.innerHTML = '🔍';
-                                searchIcon.style.fontSize = '18px';
-                                self.hideSearchDropdown();
-                            } else {
-                                searchInput.focus();
-                            }
-                        });
-
-                        // Close dropdown when clicking outside
-                        document.addEventListener('click', function(e) {
-                            const dropdown = document.getElementById('searchDropdown');
-                            if (!searchContainer.contains(e.target) && (!dropdown || !dropdown.contains(e.target))) {
-                                self.hideSearchDropdown();
-                            }
-                        });
-
-                        // Hide during video playback and on login page
-                        setInterval(() => {
-                            try {
-                                const videoPlayer = document.querySelector('.videoPlayerContainer');
-                                const isVideoPlaying = videoPlayer && !videoPlayer.classList.contains('hide');
-                                const isLoginPage = self.isOnLoginPage();
-
-                                if (isVideoPlaying || isLoginPage) {
-                                    searchContainer.classList.add('hidden');
-                                    self.hideSearchDropdown();
-                                } else {
-                                    searchContainer.classList.remove('hidden');
-                                }
-                            } catch (err) {
-                                // Silently fail
-                            }
-                        }, 1000);
-
-                    } catch (err) {
-                        console.error('Error creating search field:', err);
-                    }
-                };
-
-                // Try to create immediately (check config first)
-                setTimeout(checkConfigAndCreate, 1500);
-
-                // Also try on page visibility change
-                document.addEventListener('visibilitychange', () => {
-                    if (document.visibilityState === 'visible' && !document.getElementById('headerSearchField')) {
-                        setTimeout(checkConfigAndCreate, 500);
-                    }
-                });
-
-                // Listen for Jellyfin navigation events
-                try {
-                    if (window.Emby && window.Emby.Page && typeof Emby.Page.addEventListener === 'function') {
-                        Emby.Page.addEventListener('pageshow', () => {
-                            if (!document.getElementById('headerSearchField')) {
-                                setTimeout(checkConfigAndCreate, 500);
-                            } else {
-                                // Clear search when navigating to a new page
-                                const searchInput = document.getElementById('headerSearchInput');
-                                const searchIcon = document.getElementById('headerSearchIcon');
-                                if (searchInput && searchInput.value.trim()) {
-                                    searchInput.value = '';
-                                    if (searchIcon) {
-                                        searchIcon.innerHTML = '🔍';
-                                        searchIcon.style.fontSize = '18px';
-                                    }
-                                    self.filterCurrentPageContent('');
-                                }
-                            }
-                        });
-                    }
-                } catch (e) {
-                    // Emby.Page.addEventListener not available
+            searchInput.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' && searchInput.value.trim()) {
+                    event.preventDefault();
+                    clearTimeout(searchTimeout);
+                    this._headerSearchRequest?.abort();
+                    this.hideSearchDropdown();
+                    window.location.href = '#!/search.html?query=' + encodeURIComponent(searchInput.value.trim());
+                } else if (event.key === 'Escape') {
+                    clearTimeout(searchTimeout);
+                    this._headerSearchRequest?.abort();
+                    this.hideSearchDropdown();
+                    searchInput.blur();
                 }
+            });
 
-                // Monitor for URL changes to clear search (works for SPA navigation)
-                let lastUrl = window.location.href;
-                setInterval(() => {
-                    try {
-                        const currentUrl = window.location.href;
-                        if (currentUrl !== lastUrl) {
-                            lastUrl = currentUrl;
-                            const searchInput = document.getElementById('headerSearchInput');
-                            const searchIcon = document.getElementById('headerSearchIcon');
-                            if (searchInput && searchInput.value.trim()) {
-                                searchInput.value = '';
-                                if (searchIcon) {
-                                    searchIcon.innerHTML = '🔍';
-                                    searchIcon.style.fontSize = '18px';
-                                }
-                                // Reset filters and clear full library search
-                                self.filterCurrentPageContent('');
-                                self.clearFullLibrarySearch();
-                            } else {
-                                // Also clear full library search when URL changes even if search is empty
-                                self.clearFullLibrarySearch();
-                            }
-                        }
-                    } catch (err) {
-                        // Silently fail
-                    }
-                }, 500);
+            searchIcon.addEventListener('click', () => {
+                if (searchInput.value.trim()) {
+                    resetSearch();
+                }
+                searchInput.focus();
+            });
 
-                // Also listen for hash changes (SPA navigation)
-                window.addEventListener('hashchange', () => {
-                    try {
-                        const searchInput = document.getElementById('headerSearchInput');
-                        const searchIcon = document.getElementById('headerSearchIcon');
-                        if (searchInput && searchInput.value.trim()) {
-                            searchInput.value = '';
-                            if (searchIcon) {
-                                searchIcon.innerHTML = '🔍';
-                                searchIcon.style.fontSize = '18px';
-                            }
-                            self.filterCurrentPageContent('');
-                        }
-                    } catch (err) {
-                        // Silently fail
-                    }
-                });
+            document.addEventListener('click', (event) => {
+                if (!searchContainer.contains(event.target) && !searchDropdown.contains(event.target)) {
+                    clearTimeout(searchTimeout);
+                    this._headerSearchRequest?.abort();
+                    this.hideSearchDropdown();
+                }
+            });
 
-            } catch (err) {
-                console.error('Search field initialization failed:', err);
+            let route = window.location.href;
+            const onNavigation = () => {
+                if (window.location.href !== route) {
+                    route = window.location.href;
+                    resetSearch();
+                }
+            };
+            window.addEventListener('hashchange', onNavigation);
+            window.addEventListener('popstate', onNavigation);
+            if (window.Emby && Emby.Page && typeof Emby.Page.addEventListener === 'function') {
+                Emby.Page.addEventListener('pageshow', onNavigation);
             }
+            // The modern router also uses pushState, which emits neither browser event.
+            this._resetHeaderSearchOnRouteChange = onNavigation;
         },
 
         /**
@@ -12384,10 +12235,8 @@
          * inside a 0x0 element - present in the DOM, invisible on screen. Jellyfin's own old
          * Cast/Search/Player buttons sit in there too, equally invisible.
          *
-         * The legacy header is preferred while it is genuinely visible, so nothing moves on
-         * 10.x/11.x. On 12 the group goes at the START of the toolbar cluster that holds
-         * Cast/Search, which is where `.headerRight`'s first child used to sit - i.e. the same
-         * spot on screen, immediately left of Jellyfin's own icons.
+         * On Jellyfin 12 the group goes at the start of the visible toolbar's action
+         * cluster. On older clients it goes at the start of the visible legacy header.
          *
          * The cluster is found by looking for Jellyfin's Cast/Search icons rather than by class
          * name: MUI's emotion classes (css-1riowxi and friends) are content hashes that change
@@ -12396,148 +12245,105 @@
          * @returns {{el: Element, modern: boolean}|null} Target container, or null if no header.
          */
         resolveHeaderSlot: function () {
-            const legacy = document.querySelector('.headerRight');
-            if (legacy && legacy.getBoundingClientRect().height > 0) {
-                return { el: legacy, modern: false };
-            }
+            const visible = (element) => element.getBoundingClientRect().height > 0;
+            const toolbars = document.querySelectorAll('header.MuiAppBar-root .MuiToolbar-root');
+            for (const toolbar of toolbars) {
+                if (!visible(toolbar)) {
+                    continue;
+                }
 
-            const toolbar = document.querySelector('header.MuiAppBar-root .MuiToolbar-root');
-            if (toolbar) {
-                for (let i = 0; i < toolbar.children.length; i++) {
-                    const child = toolbar.children[i];
-                    if (child.querySelector('svg[data-testid="SearchIcon"], svg[data-testid="CastIcon"], svg[data-testid="GroupsIcon"]')) {
+                for (const child of toolbar.children) {
+                    if (visible(child) && (child.matches('[data-ratings-header-slot]') ||
+                        child.querySelector('svg[data-testid="SearchIcon"], svg[data-testid="CastIcon"], svg[data-testid="GroupsIcon"]'))) {
                         return { el: child, modern: true };
                     }
                 }
             }
 
+            const legacy = Array.from(document.querySelectorAll('.headerRight')).find(visible);
             return legacy ? { el: legacy, modern: false } : null;
         },
 
         /**
-         * Initialize unified button group container
+         * Keep one set of controls for the lifetime of the web page. On a route that
+         * temporarily has no toolbar, park them in the document so async initializers
+         * can still find their IDs without creating another set of buttons.
          */
         initButtonGroup: function () {
-            const self = this;
-
-            const tryCreate = () => {
-                if (document.getElementById('ratingsButtonGroup')) {
-                    return; // Already exists
-                }
-
-                const slot = self.resolveHeaderSlot();
-                if (!slot) {
-                    setTimeout(tryCreate, 500);
-                    return;
-                }
-                const headerRight = slot.el;
-
-                // Create the container
-                const buttonGroup = document.createElement('div');
-                buttonGroup.id = 'ratingsButtonGroup';
-                if (slot.modern) {
-                    buttonGroup.classList.add('ratings-modern-header');
-                }
-
-                // Insert at the beginning of headerRight
-                headerRight.insertBefore(buttonGroup, headerRight.firstChild);
-
-                if (slot.modern) {
-                    self.keepHeaderGroupAttached(buttonGroup);
-                }
-
-                // Apply custom styles if already loaded
-                if (self.headerButtonStyle) {
-                    self.applyHeaderButtonStyles();
-                }
-            };
-
-            setTimeout(tryCreate, 500);
-        },
-
-        /**
-         * Puts the button group back if Jellyfin 12's React header re-renders and drops it.
-         *
-         * The old header was plain DOM that survived SPA navigation, so a single injection was
-         * enough. React owns its toolbar and will discard children it did not create, which would
-         * take the group and every button inside it.
-         *
-         * This re-attaches the SAME element rather than rebuilding it, so every button, event
-         * handler and unread badge survives - rebuilding would mean re-running each feature's
-         * injector and would drop state. The callback exits on an `isConnected` property read in
-         * the overwhelmingly common case, which is why watching a busy subtree is affordable.
-         *
-         * @param {Element} group The #ratingsButtonGroup element.
-         */
-        keepHeaderGroupAttached: function (group) {
-            const self = this;
-            if (self._headerSlotObserver) {
+            if (this._headerGroup) {
                 return;
             }
 
-            // Checking only for a detached element is not enough. Leaving the admin dashboard
-            // leaves the group attached to a header that is no longer the live one, so it stays
-            // in the document while being invisible - and never comes back. Placement has to be
-            // verified against the currently resolved slot, not merely that the node still exists.
-            let known = group.parentElement;
+            const group = document.createElement('div');
+            group.id = 'ratingsButtonGroup';
+            this._headerGroup = group;
 
-            const ensurePlaced = () => {
-                const toggle = self._headerToggleEl;
-                // Cheap path first: both the group and the collapsed menu's toggle still sitting
-                // in the parent we last placed them in, and that parent still on screen.
-                //
-                // The toggle is checked by PARENT, not merely by being connected. Navigating the
-                // app left it re-homed into the old zero-height .skinHeader while the group stayed
-                // correctly in the toolbar - still in the document, so an isConnected test saw
-                // nothing wrong, and a phone was left with an invisible button and no way to open
-                // the menu at all.
-                if (group.parentElement === known && known && known.isConnected &&
-                    (!toggle || toggle.parentElement === known) &&
-                    known.getBoundingClientRect().height > 0) {
-                    return;
+            const parking = document.createElement('div');
+            parking.hidden = true;
+            document.body.appendChild(parking);
+
+            let slotElement;
+            this._placeHeaderGroup = () => {
+                const slot = this.isOnLoginPage() ? null : this.resolveHeaderSlot();
+                const parent = slot ? slot.el : parking;
+                const toggle = this._headerToggleEl;
+
+                if (slotElement && (!slot || slotElement !== slot.el)) {
+                    slotElement.removeAttribute('data-ratings-header-slot');
+                }
+                slotElement = slot ? slot.el : null;
+
+                if (slotElement && !slotElement.hasAttribute('data-ratings-header-slot')) {
+                    slotElement.setAttribute('data-ratings-header-slot', '');
                 }
 
-                const slot = self.resolveHeaderSlot();
-                if (!slot) {
-                    return;
-                }
-
-                if (slot.el !== group.parentElement) {
-                    slot.el.insertBefore(group, slot.el.firstChild);
-                    group.classList.toggle('ratings-modern-header', !!slot.modern);
-                }
-                // The collapsed-menu toggle is a sibling, so it travels with the group.
-                if (toggle && toggle.parentElement !== slot.el) {
-                    slot.el.insertBefore(toggle, group.nextSibling);
+                group.classList.toggle('ratings-modern-header', !!(slot && slot.modern));
+                if (group.parentElement !== parent) {
+                    parent.prepend(group);
                 }
                 if (toggle) {
-                    toggle.classList.toggle('ratings-modern-header', !!slot.modern);
+                    toggle.classList.toggle('ratings-modern-header', !!(slot && slot.modern));
+                    if (toggle.parentElement !== parent) {
+                        parent.insertBefore(toggle, group.nextSibling);
+                    }
                 }
-                known = slot.el;
+                document.body.classList.toggle('ratings-search-mounted', !!(slot && this._headerSearchField));
+                if (this._resetHeaderSearchOnRouteChange) {
+                    this._resetHeaderSearchOnRouteChange();
+                }
             };
 
-            // Throttled: the React client mutates constantly, and each run reads layout.
-            let queued = false;
-            const schedule = () => {
-                if (queued) {
-                    return;
-                }
-                queued = true;
-                window.setTimeout(() => {
-                    queued = false;
-                    ensurePlaced();
-                }, 300);
-            };
+            const header = 'header.MuiAppBar-root, .skinHeader, .headerRight';
+            const affectsHeader = (record) =>
+                record.target.nodeType === 1 && record.target.closest(header) ||
+                [...record.addedNodes, ...record.removedNodes].some((node) =>
+                    node.nodeType === 1 && (node.matches(header) || node.querySelector(header)));
 
-            self._headerSlotObserver = new MutationObserver(schedule);
-            self._headerSlotObserver.observe(document.body, { childList: true, subtree: true });
-            // Route changes swap whole headers, and can settle without further mutations.
-            window.addEventListener('hashchange', schedule);
+            this._headerSlotObserver = new MutationObserver((records) => {
+                if (!group.isConnected || !slotElement || !slotElement.isConnected ||
+                    records.some(affectsHeader) || window.location.href !== this._headerRoute) {
+                    this._headerRoute = window.location.href;
+                    this._placeHeaderGroup();
+                }
+            });
+            this._headerSlotObserver.observe(document.body, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['class', 'hidden', 'aria-hidden']
+            });
+            window.addEventListener('hashchange', this._placeHeaderGroup);
+            window.addEventListener('popstate', this._placeHeaderGroup);
+            this._headerRoute = window.location.href;
+            this._placeHeaderGroup();
+
+            if (this.headerButtonStyle) {
+                this.applyHeaderButtonStyles();
+            }
         },
 
-        // Screens at or below this width get the collapsed header menu. Chosen so phones in both
-        // orientations are covered while tablets and desktops keep the normal inline button row.
-        MOBILE_MENU_MAX_WIDTH: 768,
+        // Keep in sync with the compact header media query in ratings.css.
+        MOBILE_MENU_MAX_WIDTH: 1100,
 
         /**
          * Collapses the plugin's header buttons into a dropdown on small screens.
@@ -12594,145 +12400,132 @@
         initMobileMenu: function () {
             const self = this;
 
-            const tryCreate = () => {
-                if (document.getElementById('ratingsMenuToggle')) {
-                    return;
-                }
+            const group = self._headerGroup;
+            if (!group || self._headerToggleEl) {
+                return;
+            }
 
-                const group = document.getElementById('ratingsButtonGroup');
-                const slot = self.resolveHeaderSlot();
-                if (!group || !slot) {
-                    setTimeout(tryCreate, 500);
-                    return;
-                }
-                const headerRight = slot.el;
+            const toggle = document.createElement('button');
+            toggle.id = 'ratingsMenuToggle';
+            toggle.type = 'button';
+            toggle.className = 'paper-icon-button-light';
+            toggle.title = self.t('menu') || 'Menu';
+            toggle.setAttribute('aria-label', toggle.title);
+            toggle.setAttribute('aria-controls', group.id);
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.style.position = 'relative';
+            toggle.innerHTML =
+                '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+                '<path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>' +
+                '<span class="ratings-menu-dot"></span>';
 
-                const toggle = document.createElement('button');
-                toggle.id = 'ratingsMenuToggle';
-                toggle.type = 'button';
-                toggle.className = 'paper-icon-button-light';
-                toggle.title = self.t('menu') || 'Menu';
-                toggle.setAttribute('aria-label', toggle.title);
-                toggle.setAttribute('aria-haspopup', 'true');
-                toggle.setAttribute('aria-expanded', 'false');
-                toggle.style.position = 'relative';
-                toggle.innerHTML =
-                    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-                    '<path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>' +
-                    '<span class="ratings-menu-dot"></span>';
+            const position = () => {
+                const rect = toggle.getBoundingClientRect();
+                const margin = 8;
+                group.style.top = (rect.bottom + 6) + 'px';
 
-                const position = () => {
-                    const rect = toggle.getBoundingClientRect();
-                    const margin = 8;
-                    group.style.top = (rect.bottom + 6) + 'px';
-
-                    // Anchor to the toggle's right edge, then clamp inside the viewport so the
-                    // panel can never hang off-screen on a narrow phone.
-                    const width = group.offsetWidth || 220;
-                    let left = rect.right - width;
-                    left = Math.min(left, window.innerWidth - width - margin);
-                    left = Math.max(margin, left);
-                    group.style.left = left + 'px';
-                };
-
-                const setOpen = (open) => {
-                    group.classList.toggle('ratings-menu-open', open);
-                    // Also on <html>, so page-level rules can react to the menu state - a themed
-                    // skin reserves header space for buttons that are collapsed behind the toggle,
-                    // and that space is only wanted once the panel is actually showing.
-                    document.documentElement.classList.toggle('ratings-menu-expanded', open);
-                    toggle.classList.toggle('open', open);
-                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-
-                    if (open) {
-                        // Custom CSS can be injected after the toggle is built, so re-check on
-                        // open. It is a handful of string scans, only on mobile, only on demand.
-                        self.detectSkinCompat();
-                        // Measure after the panel is displayed, otherwise offsetWidth is 0.
-                        position();
-                        toggle.classList.remove('has-activity');
-                    }
-                };
-
-                self._closeMobileMenu = () => setOpen(false);
-
-                // Once at startup so the layout is right before the menu is ever opened.
-                self.detectSkinCompat();
-
-                toggle.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    setOpen(!group.classList.contains('ratings-menu-open'));
-                });
-
-                // Tapping a button inside the panel should dismiss it, but not when the tap was
-                // aimed at the search box - that would close the menu before typing.
-                group.addEventListener('click', (e) => {
-                    if (!group.classList.contains('ratings-menu-open')) {
-                        return;
-                    }
-
-                    if (e.target.closest('#headerSearchField')) {
-                        return;
-                    }
-
-                    if (e.target.closest('button, .ratingsGroupBtn')) {
-                        setOpen(false);
-                    }
-                });
-
-                document.addEventListener('click', (e) => {
-                    if (!group.classList.contains('ratings-menu-open')) {
-                        return;
-                    }
-
-                    if (!group.contains(e.target) && !toggle.contains(e.target)) {
-                        setOpen(false);
-                    }
-                });
-
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape') {
-                        setOpen(false);
-                    }
-                });
-
-                window.addEventListener('hashchange', () => setOpen(false));
-
-                // Reposition rather than recompute on every frame, and only while open.
-                let frame = null;
-                const reposition = () => {
-                    if (!group.classList.contains('ratings-menu-open') || frame !== null) {
-                        return;
-                    }
-
-                    frame = window.requestAnimationFrame(() => {
-                        frame = null;
-                        position();
-                    });
-                };
-
-                window.addEventListener('resize', () => {
-                    // Leaving mobile width: drop the open state so the inline row is never left
-                    // wearing the panel's positioning.
-                    if (window.innerWidth > self.MOBILE_MENU_MAX_WIDTH) {
-                        setOpen(false);
-                        group.style.top = '';
-                        group.style.left = '';
-                        return;
-                    }
-
-                    reposition();
-                });
-
-                window.addEventListener('scroll', reposition, true);
-
-                headerRight.insertBefore(toggle, headerRight.firstChild);
-                // Held so the header watchdog can put this exact node back if React drops it -
-                // getElementById cannot find an element that is no longer in the document.
-                self._headerToggleEl = toggle;
+                // Anchor to the toggle's right edge, then clamp inside the viewport so the
+                // panel can never hang off-screen on a narrow phone.
+                const width = group.offsetWidth || 220;
+                let left = rect.right - width;
+                left = Math.min(left, window.innerWidth - width - margin);
+                left = Math.max(margin, left);
+                group.style.left = left + 'px';
             };
 
-            setTimeout(tryCreate, 700);
+            const setOpen = (open) => {
+                group.classList.toggle('ratings-menu-open', open);
+                // Also on <html>, so page-level rules can react to the menu state - a themed
+                // skin reserves header space for buttons that are collapsed behind the toggle,
+                // and that space is only wanted once the panel is actually showing.
+                document.documentElement.classList.toggle('ratings-menu-expanded', open);
+                toggle.classList.toggle('open', open);
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+
+                if (open) {
+                    // Custom CSS can be injected after the toggle is built, so re-check on
+                    // open. It is a handful of string scans, only on mobile, only on demand.
+                    self.detectSkinCompat();
+                    // Measure after the panel is displayed, otherwise offsetWidth is 0.
+                    position();
+                    toggle.classList.remove('has-activity');
+                }
+            };
+
+            self._closeMobileMenu = () => setOpen(false);
+
+            // Once at startup so the layout is right before the menu is ever opened.
+            self.detectSkinCompat();
+
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setOpen(!group.classList.contains('ratings-menu-open'));
+            });
+
+            // Tapping a button inside the panel should dismiss it, but not when the tap was
+            // aimed at the search box - that would close the menu before typing.
+            group.addEventListener('click', (e) => {
+                if (!group.classList.contains('ratings-menu-open')) {
+                    return;
+                }
+
+                if (e.target.closest('#headerSearchField')) {
+                    return;
+                }
+
+                if (e.target.closest('button, .ratingsGroupBtn')) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!group.classList.contains('ratings-menu-open')) {
+                    return;
+                }
+
+                if (!group.contains(e.target) && !toggle.contains(e.target) && !e.target.closest('#searchDropdown')) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    setOpen(false);
+                }
+            });
+
+            window.addEventListener('hashchange', () => setOpen(false));
+
+            // Reposition rather than recompute on every frame, and only while open.
+            let frame = null;
+            const reposition = () => {
+                if (!group.classList.contains('ratings-menu-open') || frame !== null) {
+                    return;
+                }
+
+                frame = window.requestAnimationFrame(() => {
+                    frame = null;
+                    position();
+                });
+            };
+
+            window.addEventListener('resize', () => {
+                // Leaving mobile width: drop the open state so the inline row is never left
+                // wearing the panel's positioning.
+                if (window.innerWidth > self.MOBILE_MENU_MAX_WIDTH) {
+                    setOpen(false);
+                    group.style.top = '';
+                    group.style.left = '';
+                    return;
+                }
+
+                reposition();
+            });
+
+            window.addEventListener('scroll', reposition, true);
+
+            self._headerToggleEl = toggle;
+            self._placeHeaderGroup();
         },
 
         /**
@@ -13325,8 +13118,7 @@
                     }
                 };
 
-                // Try to create after a delay (check config first)
-                setTimeout(checkConfigAndCreate, 1600);
+                checkConfigAndCreate();
 
                 // Also try on page visibility change
                 document.addEventListener('visibilitychange', () => {
@@ -13478,8 +13270,7 @@
                     }
                 };
 
-                // Try to create after a delay
-                setTimeout(checkConfigAndCreate, 1700);
+                checkConfigAndCreate();
 
                 // Also try on page visibility change
                 document.addEventListener('visibilitychange', () => {
@@ -14439,8 +14230,7 @@
                     }
                 };
 
-                // Try to create after a delay (same timing as Latest Media button)
-                setTimeout(checkConfigAndCreate, 1700);
+                checkConfigAndCreate();
 
                 // Also try on page visibility change
                 document.addEventListener('visibilitychange', () => {
@@ -16698,8 +16488,11 @@
             if (!searchField || !dropdown) return;
 
             const rect = searchField.getBoundingClientRect();
+            const margin = 8;
+            const width = dropdown.offsetWidth || Math.min(400, window.innerWidth - margin * 2);
+            const left = Math.max(margin, Math.min(rect.left, window.innerWidth - width - margin));
             dropdown.style.top = (rect.bottom + 4) + 'px';
-            dropdown.style.left = rect.left + 'px';
+            dropdown.style.left = left + 'px';
         },
 
         /**
@@ -16709,11 +16502,15 @@
             const self = this;
             const dropdown = document.getElementById('searchDropdown');
 
-            try {
-                if (!query || !window.ApiClient || !dropdown) {
-                    return;
-                }
+            if (!query || !window.ApiClient || !dropdown) {
+                return;
+            }
 
+            this._headerSearchRequest?.abort();
+            const request = new AbortController();
+            this._headerSearchRequest = request;
+
+            try {
                 // Position dropdown below search field
                 self.positionSearchDropdown();
 
@@ -16727,17 +16524,24 @@
                 const searchUrl = `${baseUrl}/Search/Hints?SearchTerm=${encodeURIComponent(query)}&UserId=${userId}&IncludeItemTypes=${includeTypes}&Limit=20`;
 
                 const response = await fetch(searchUrl, {
+                    signal: request.signal,
                     headers: {
                         'Authorization': `MediaBrowser Client="Jellyfin Web", Device="Browser", DeviceId="${ApiClient.deviceId()}", Version="10.11.0", Token="${ApiClient.accessToken()}"`
                     }
                 });
 
+                if (request.signal.aborted) {
+                    return;
+                }
                 if (!response.ok) {
                     dropdown.innerHTML = '<div class="dropdown-empty">' + RatingsPlugin.t('searchFailed') + '</div>';
                     return;
                 }
 
                 const data = await response.json();
+                if (request.signal.aborted) {
+                    return;
+                }
                 const searchItems = data.SearchHints || [];
 
                 if (searchItems.length === 0) {
@@ -16774,24 +16578,10 @@
                 dropdown.innerHTML = html;
                 dropdown.classList.add('visible');
 
-                // Add click handlers to close dropdown after selection
-                dropdown.querySelectorAll('.dropdown-item').forEach(item => {
-                    item.addEventListener('click', () => {
-                        // Clear search and close dropdown
-                        const searchInput = document.getElementById('headerSearchInput');
-                        const searchIcon = document.getElementById('headerSearchIcon');
-                        if (searchInput) {
-                            searchInput.value = '';
-                        }
-                        if (searchIcon) {
-                            searchIcon.innerHTML = '🔍';
-                            searchIcon.style.fontSize = '18px';
-                        }
-                        self.hideSearchDropdown();
-                    });
-                });
-
             } catch (error) {
+                if (request.signal.aborted) {
+                    return;
+                }
                 console.error('RatingsPlugin: Dropdown search error:', error);
                 dropdown.innerHTML = '<div class="dropdown-empty">' + RatingsPlugin.t('searchError') + '</div>';
             }
@@ -27310,6 +27100,6 @@
 
     // Also listen for hash changes (user might navigate from login to home)
     window.addEventListener('hashchange', function() {
-        setTimeout(initPluginWhenReady, 300);
+        initPluginWhenReady();
     });
 })();
