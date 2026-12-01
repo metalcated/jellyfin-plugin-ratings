@@ -664,8 +664,7 @@
             // Initialize unified button group container first
             this.initButtonGroup();
 
-            // Keep a single fixed-size toolbar action on all screen sizes.
-            this.initHeaderMenu();
+            this.initHeaderMenu(config);
 
             // Initialize buttons in order: search first, language right after, then others
             this.initSearchField(config);
@@ -12317,6 +12316,7 @@
                         parent.insertBefore(toggle, group);
                     }
                 }
+                this._syncHeaderLayout?.(slot);
                 document.body.classList.toggle('ratings-search-mounted', !!(slot && this._headerSearchField));
                 if (this._resetHeaderSearchOnRouteChange) {
                     this._resetHeaderSearchOnRouteChange();
@@ -12391,7 +12391,7 @@
             return found;
         },
 
-        initHeaderMenu: function () {
+        initHeaderMenu: function (config = {}) {
             const self = this;
 
             const group = self._headerGroup;
@@ -12447,6 +12447,26 @@
             };
 
             self._closeHeaderMenu = () => setOpen(false);
+
+            if (config.ShowRatingsShortcutsInToolbar === true) {
+                // Keep the reserved width independent of whichever shortcuts finish loading.
+                const inlineWidth = config.ShowSearchButton === false ? 360 : 520;
+                group.style.setProperty('--ratings-inline-width', inlineWidth + 'px');
+                self._syncHeaderLayout = (slot) => {
+                    const inline = self.headerCanFitShortcuts(slot, inlineWidth);
+                    if (group.classList.contains('ratings-inline') === inline) return;
+
+                    const focus = document.activeElement;
+                    setOpen(false);
+                    group.classList.toggle('ratings-inline', inline);
+                    toggle.classList.toggle('ratings-inline', inline);
+                    if (!inline && slot && group.contains(focus)) toggle.focus({ preventScroll: true });
+                    if (inline && focus === toggle) {
+                        [...group.querySelectorAll('button, input, [tabindex="0"]')]
+                            .find(control => control.getClientRects().length && !control.disabled)?.focus();
+                    }
+                };
+            }
 
             // Once at startup so the layout is right before the menu is ever opened.
             self.detectSkinCompat();
@@ -12510,12 +12530,45 @@
                 });
             };
 
-            window.addEventListener('resize', reposition);
+            window.addEventListener('resize', () => {
+                if (self._syncHeaderLayout) self._placeHeaderGroup();
+                reposition();
+            });
 
             window.addEventListener('scroll', reposition, true);
 
             self._headerToggleEl = toggle;
             self._placeHeaderGroup();
+        },
+
+        headerCanFitShortcuts: function (slot, inlineWidth) {
+            if (!slot?.modern) return false;
+            const toolbar = slot.el.parentElement;
+            if (toolbar.clientWidth < 1100) return false;
+
+            const pixels = value => Number.parseFloat(value) || 0;
+            const widthOf = (element, includeOverflow = false) => {
+                const style = getComputedStyle(element);
+                const width = element.getBoundingClientRect().width;
+                return Math.max(width, includeOverflow ? element.scrollWidth : 0)
+                    + pixels(style.marginInlineStart) + pixels(style.marginInlineEnd);
+            };
+            const visible = element => element.getClientRects().length > 0;
+            const otherGroups = [...toolbar.children].filter(element => element !== slot.el && visible(element));
+            const nativeActions = [...slot.el.children].filter(element =>
+                element !== this._headerGroup && element !== this._headerToggleEl && visible(element));
+            const rowStyle = getComputedStyle(toolbar);
+            const slotStyle = getComputedStyle(slot.el);
+            const available = toolbar.clientWidth
+                - pixels(rowStyle.paddingInlineStart) - pixels(rowStyle.paddingInlineEnd)
+                - otherGroups.length * pixels(rowStyle.columnGap)
+                - otherGroups.reduce((width, element) => width + widthOf(element, true), 0);
+            const required = inlineWidth
+                + pixels(slotStyle.paddingInlineStart) + pixels(slotStyle.paddingInlineEnd)
+                + pixels(slotStyle.marginInlineStart) + pixels(slotStyle.marginInlineEnd)
+                + nativeActions.length * pixels(slotStyle.columnGap)
+                + nativeActions.reduce((width, element) => width + widthOf(element), 0);
+            return available >= required + 8;
         },
 
         /**
@@ -12561,7 +12614,7 @@
 
             styleEl.textContent = `
                 /* Group container */
-                #ratingsButtonGroup.ratings-menu-open {
+                #ratingsButtonGroup:is(.ratings-menu-open, .ratings-inline) {
                     background: ${bgColor} !important;
                     border: ${borderStyle} !important;
                     border-radius: ${style.groupBorderRadius}px !important;

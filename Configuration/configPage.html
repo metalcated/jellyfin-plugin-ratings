@@ -775,6 +775,16 @@
 
                             <div class="checkboxContainer checkboxContainer-withDescription">
                                 <label class="emby-checkbox-label">
+                                    <input id="chkShowRatingsShortcutsInToolbar" type="checkbox" is="emby-checkbox" />
+                                    <span>Show Ratings shortcuts in the toolbar</span>
+                                </label>
+                                <div class="fieldDescription checkboxFieldDescription">
+                                    Show the shortcuts directly when there is room. Narrow windows use the Ratings menu. Refresh the web app after saving.
+                                </div>
+                            </div>
+
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
                                     <input id="chkShowSearchButton" type="checkbox" is="emby-checkbox" />
                                     <span>Show Search Button</span>
                                 </label>
@@ -2945,6 +2955,7 @@
                     document.querySelector('#chkEnableNewMediaNotifications').checked = config.EnableNewMediaNotifications;
                     document.querySelector('#txtNotificationExcludedPaths').value = config.NotificationExcludedPaths || '';
                     document.querySelector('#chkEnableEpisodeGrouping').checked = config.EnableEpisodeGrouping;
+                    document.querySelector('#chkShowRatingsShortcutsInToolbar').checked = config.ShowRatingsShortcutsInToolbar === true;
                     document.querySelector('#chkShowSearchButton').checked = config.ShowSearchButton;
                     document.querySelector('#chkSearchExcludeEpisodes').checked = config.SearchExcludeEpisodes !== false;
                     document.querySelector('#chkShowLanguageSwitch').checked = config.ShowLanguageSwitch;
@@ -3274,6 +3285,7 @@
                     config.NotificationExcludedPaths = document.querySelector('#txtNotificationExcludedPaths').value;
                     config.EnableEpisodeGrouping = document.querySelector('#chkEnableEpisodeGrouping').checked;
                     config.ShowSearchButton = document.querySelector('#chkShowSearchButton').checked;
+                    config.ShowRatingsShortcutsInToolbar = document.querySelector('#chkShowRatingsShortcutsInToolbar').checked;
                     config.SearchExcludeEpisodes = document.querySelector('#chkSearchExcludeEpisodes').checked;
                     config.ShowLanguageSwitch = document.querySelector('#chkShowLanguageSwitch').checked;
                     config.ShowHeaderLanguageButton = document.querySelector('#chkShowHeaderLanguageButton').checked;

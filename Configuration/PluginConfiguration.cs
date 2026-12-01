@@ -256,6 +256,11 @@ namespace Jellyfin.Plugin.Ratings.Configuration
         public bool ShowHeaderLanguageButton { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether Ratings shortcuts appear directly in a wide header.
+        /// </summary>
+        public bool ShowRatingsShortcutsInToolbar { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the search button is shown in the header.
         /// </summary>
         public bool ShowSearchButton { get; set; }

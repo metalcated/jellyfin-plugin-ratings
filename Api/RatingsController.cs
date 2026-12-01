@@ -2400,6 +2400,7 @@ namespace Jellyfin.Plugin.Ratings.Api
                     NotificationExcludedPaths = config?.NotificationExcludedPaths ?? string.Empty,
                     ShowLanguageSwitch = config?.ShowLanguageSwitch ?? true,
                     ShowHeaderLanguageButton = config?.ShowHeaderLanguageButton ?? true,
+                    ShowRatingsShortcutsInToolbar = config?.ShowRatingsShortcutsInToolbar ?? false,
                     ShowSearchButton = config?.ShowSearchButton ?? true,
                     SearchExcludeEpisodes = config?.SearchExcludeEpisodes ?? true,
                     ShowNotificationToggle = config?.ShowNotificationToggle ?? true,

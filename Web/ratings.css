@@ -1090,22 +1090,6 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     margin-right: 8px !important;
 }
 
-/* Jellyfin 12's header is a React/MUI AppBar with a 48px dense toolbar, and the group now sits
-   in the same flex row as Jellyfin's own Cast/Search icons instead of the old .headerRight.
-   Only layout is adjusted here - the pill styling above is deliberately shared so the buttons
-   look identical to how they did before. These rules are outside the mobile media query, so the
-   collapsed-menu rules (which are !important and set position:fixed) still win on phones.
-
-   :not(.ratings-menu-open) matters. The same element becomes the dropdown panel on a phone, and
-   capping it at one toolbar row there cut off every button that wrapped onto a second line -
-   media management and chat were being clipped away entirely. The cap is only meaningful while
-   the group is an inline row inside the toolbar. */
-#ratingsButtonGroup.ratings-modern-header:not(.ratings-menu-open) {
-    flex: 0 0 auto !important;
-    align-self: center !important;
-    max-height: 40px !important;
-}
-
 /* Force button order using CSS order (async loading causes random DOM order) */
 #headerSearchField { order: 1 !important; }
 #languageBtn { order: 2 !important; }
@@ -10659,7 +10643,7 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     }
 }
 
-/* One toolbar button. The action group only takes space inside its floating panel. */
+/* The compact mode uses a single toolbar button. */
 #ratingsMenuToggle {
     display: inline-flex !important;
     align-items: center !important;
@@ -10711,6 +10695,10 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     display: block !important;
 }
 
+#ratingsMenuToggle.ratings-inline {
+    display: none !important;
+}
+
 /* The button group itself becomes the panel. Nothing is moved in the DOM -
    every button keeps its parent, its handlers and its badges. */
 #ratingsButtonGroup {
@@ -10744,9 +10732,7 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     opacity: 1 !important;
 }
 
-#ratingsButtonGroup.ratings-menu-open > button,
-#ratingsButtonGroup.ratings-menu-open > .ratingsGroupBtn,
-#ratingsButtonGroup.ratings-menu-open > div {
+#ratingsButtonGroup:is(.ratings-menu-open, .ratings-inline) > :is(button, .ratingsGroupBtn, div) {
     width: auto !important;
     min-width: 36px !important;
     height: auto !important;
@@ -10758,11 +10744,38 @@ body.ratings-no-card-overlay .netflix-card.has-rating::after {
     margin: 0 !important;
 }
 
-#ratingsButtonGroup.ratings-menu-open > button svg,
-#ratingsButtonGroup.ratings-menu-open > .ratingsGroupBtn svg,
-#ratingsButtonGroup.ratings-menu-open > div > svg {
+#ratingsButtonGroup:is(.ratings-menu-open, .ratings-inline) > :is(button, .ratingsGroupBtn) svg,
+#ratingsButtonGroup:is(.ratings-menu-open, .ratings-inline) > div > svg {
     width: 19px !important;
     height: 19px !important;
+}
+
+#ratingsButtonGroup.ratings-inline {
+    display: flex !important;
+    position: static !important;
+    flex: 0 0 var(--ratings-inline-width) !important;
+    width: var(--ratings-inline-width) !important;
+    height: 40px !important;
+    flex-wrap: nowrap !important;
+    align-self: center !important;
+    padding: 0 8px !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+    background: var(--holocron-surface, #20242b) !important;
+    border: 1px solid var(--holocron-border, #515866) !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+}
+
+#ratingsButtonGroup.ratings-inline #headerSearchField {
+    flex: 0 0 150px !important;
+    width: 150px !important;
+    min-width: 0 !important;
+}
+
+#ratingsButtonGroup.ratings-inline #headerSearchInput {
+    min-width: 0 !important;
+    width: 100% !important;
 }
 
 #ratingsButtonGroup.ratings-menu-open #headerSearchField {
