@@ -87,7 +87,7 @@
                                     options above, so older ratings also become readable via the API. Newly submitted ratings
                                     are written automatically. Large libraries may take a moment.
                                 </div>
-                                <div id="backfillNativeStatus" class="fieldDescription" style="color: #9ab;"></div>
+                                <div id="backfillNativeStatus" class="fieldDescription" style="color: var(--ratings-theme-muted, #9ab);"></div>
                             </div>
 
                             <div class="inputContainer" style="margin-top: 8px;">
@@ -100,7 +100,7 @@
                                     confirm, deletes them together with their review text. Ratings on movies and shows are
                                     not touched.
                                 </div>
-                                <div id="cleanupLibraryRatingsStatus" class="fieldDescription" style="color: #9ab;"></div>
+                                <div id="cleanupLibraryRatingsStatus" class="fieldDescription" style="color: var(--ratings-theme-muted, #9ab);"></div>
                             </div>
 
                             <div class="inputContainer">
@@ -147,20 +147,20 @@
                                 </div>
 
                                 <!-- Live Preview -->
-                                <div class="star-preview-container" style="margin-bottom: 20px; padding: 20px; background: #1a1a1a; border-radius: 8px;">
-                                    <div class="fieldDescription" style="margin-bottom: 10px; color: #888;">Live Preview:</div>
-                                    <div id="starWidgetPreview" class="star-widget-preview" style="display: inline-flex; flex-direction: column; align-items: center; padding: 0.3em 0.6em; border-radius: 6px; background: rgba(0, 0, 0, 0.6);">
+                                <div class="star-preview-container" style="margin-bottom: 20px; padding: 20px; background: var(--ratings-theme-surface, #1a1a1a); border-radius: 8px;">
+                                    <div class="fieldDescription" style="margin-bottom: 10px; color: var(--ratings-theme-muted, #888);">Live Preview:</div>
+                                    <div id="starWidgetPreview" class="star-widget-preview" style="display: inline-flex; flex-direction: column; align-items: center; padding: 0.3em 0.6em; border-radius: 6px; background: var(--ratings-theme-canvas, rgba(0, 0, 0, 0.6));">
                                         <div class="preview-stars" style="display: flex; gap: 0.1em; font-size: 1.6em;">
-                                            <span class="preview-star filled" style="color: #ffd700; cursor: pointer;">★</span>
-                                            <span class="preview-star filled" style="color: #ffd700; cursor: pointer;">★</span>
-                                            <span class="preview-star filled" style="color: #ffd700; cursor: pointer;">★</span>
-                                            <span class="preview-star filled" style="color: #ffd700; cursor: pointer;">★</span>
-                                            <span class="preview-star" style="color: #555; cursor: pointer;">★</span>
+                                            <span class="preview-star filled" style="color: var(--ratings-theme-accent, #ffd700); cursor: pointer;">★</span>
+                                            <span class="preview-star filled" style="color: var(--ratings-theme-accent, #ffd700); cursor: pointer;">★</span>
+                                            <span class="preview-star filled" style="color: var(--ratings-theme-accent, #ffd700); cursor: pointer;">★</span>
+                                            <span class="preview-star filled" style="color: var(--ratings-theme-accent, #ffd700); cursor: pointer;">★</span>
+                                            <span class="preview-star" style="color: var(--ratings-theme-muted, #555); cursor: pointer;">★</span>
                                         </div>
-                                        <div class="preview-stats" id="previewStats" style="font-size: 0.85em; color: #bbb; margin-top: 0.2em;">
-                                            <span style="color: #ffd700; font-weight: 600;">8.0</span>/10 - 5 ratings
+                                        <div class="preview-stats" id="previewStats" style="font-size: 0.85em; color: var(--ratings-theme-muted, #bbb); margin-top: 0.2em;">
+                                            <span style="color: var(--ratings-theme-accent, #ffd700); font-weight: 600;">8.0</span>/10 - 5 ratings
                                         </div>
-                                        <div class="preview-your-rating" id="previewYourRating" style="font-size: 0.8em; color: #888; margin-top: 0.15em;">
+                                        <div class="preview-your-rating" id="previewYourRating" style="font-size: 0.8em; color: var(--ratings-theme-muted, #888); margin-top: 0.15em;">
                                             Your rating: 8/10 (click stars to edit)
                                         </div>
                                     </div>
@@ -168,8 +168,8 @@
 
                                 <div class="star-styling-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
                                     <!-- Text Options -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Text Options</div>
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Text Options</div>
 
                                         <label class="hdr-toggle" style="display: flex; align-items: center; margin-bottom: 12px;">
                                             <input type="checkbox" id="chkShowRatingStats" checked />
@@ -195,46 +195,46 @@
                                     </div>
 
                                     <!-- Star Colors -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Star Colors</div>
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Star Colors</div>
 
                                         <div style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-                                            <label style="min-width: 80px; color: #aaa;">Filled:</label>
+                                            <label style="min-width: 80px; color: var(--ratings-theme-muted, #aaa);">Filled:</label>
                                             <input type="color" id="colorStarFilled" class="hdr-color-picker" value="#ffd700" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                            <input type="text" id="txtStarFilledColor" class="hdr-color-text" value="#ffd700" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                            <input type="text" id="txtStarFilledColor" class="hdr-color-text" value="#ffd700" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                         </div>
 
                                         <div style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
-                                            <label style="min-width: 80px; color: #aaa;">Empty:</label>
+                                            <label style="min-width: 80px; color: var(--ratings-theme-muted, #aaa);">Empty:</label>
                                             <input type="color" id="colorStarEmpty" class="hdr-color-picker" value="#555555" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                            <input type="text" id="txtStarEmptyColor" class="hdr-color-text" value="#555555" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                            <input type="text" id="txtStarEmptyColor" class="hdr-color-text" value="#555555" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                         </div>
 
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <label style="min-width: 80px; color: #aaa;">Hover:</label>
+                                            <label style="min-width: 80px; color: var(--ratings-theme-muted, #aaa);">Hover:</label>
                                             <input type="color" id="colorStarHover" class="hdr-color-picker" value="#ffd700" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                            <input type="text" id="txtStarHoverColor" class="hdr-color-text" value="#ffd700" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                            <input type="text" id="txtStarHoverColor" class="hdr-color-text" value="#ffd700" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                         </div>
                                     </div>
 
                                     <!-- Background -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Background</div>
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Background</div>
 
                                         <div style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
                                             <input type="color" id="colorStarWidgetBg" class="hdr-color-picker" value="#000000" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                            <input type="text" id="txtStarWidgetBg" class="hdr-color-text" value="rgba(0, 0, 0, 0.6)" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                            <input type="text" id="txtStarWidgetBg" class="hdr-color-text" value="rgba(0, 0, 0, 0.6)" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                         </div>
                                         <div style="display: flex; align-items: center; gap: 10px;">
-                                            <span style="min-width: 60px; color: #aaa; font-size: 0.85em;">Opacity</span>
+                                            <span style="min-width: 60px; color: var(--ratings-theme-muted, #aaa); font-size: 0.85em;">Opacity</span>
                                             <input type="range" id="sliderStarWidgetBgOpacity" min="0" max="100" value="60" style="flex: 1;" />
-                                            <span id="valStarWidgetBgOpacity" style="min-width: 40px; color: #aaa;">60%</span>
+                                            <span id="valStarWidgetBgOpacity" style="min-width: 40px; color: var(--ratings-theme-muted, #aaa);">60%</span>
                                         </div>
                                     </div>
 
                                     <!-- Border -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Border</div>
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Border</div>
 
                                         <label class="hdr-toggle" style="display: flex; align-items: center; margin-bottom: 12px;">
                                             <input type="checkbox" id="chkStarWidgetBorder" />
@@ -245,19 +245,19 @@
                                         <div id="starBorderControls">
                                             <div style="display: flex; align-items: center; margin-bottom: 12px; gap: 10px;">
                                                 <input type="color" id="colorStarWidgetBorder" class="hdr-color-picker" value="#ffffff" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                                <input type="text" id="txtStarWidgetBorder" class="hdr-color-text" value="rgba(255, 255, 255, 0.3)" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                                <input type="text" id="txtStarWidgetBorder" class="hdr-color-text" value="rgba(255, 255, 255, 0.3)" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                             </div>
                                             <div style="display: flex; align-items: center; gap: 10px;">
-                                                <span style="min-width: 60px; color: #aaa; font-size: 0.85em;">Radius</span>
+                                                <span style="min-width: 60px; color: var(--ratings-theme-muted, #aaa); font-size: 0.85em;">Radius</span>
                                                 <input type="range" id="sliderStarWidgetRadius" min="0" max="30" value="6" style="flex: 1;" />
-                                                <span id="valStarWidgetRadius" style="min-width: 40px; color: #aaa;">6px</span>
+                                                <span id="valStarWidgetRadius" style="min-width: 40px; color: var(--ratings-theme-muted, #aaa);">6px</span>
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- Glow Effect -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Glow Effect</div>
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Glow Effect</div>
 
                                         <label class="hdr-toggle" style="display: flex; align-items: center; margin-bottom: 12px;">
                                             <input type="checkbox" id="chkStarWidgetGlow" />
@@ -268,18 +268,18 @@
                                         <div id="starGlowControls">
                                             <div style="display: flex; align-items: center; gap: 10px;">
                                                 <input type="color" id="colorStarWidgetGlow" class="hdr-color-picker" value="#ffd700" style="width: 40px; height: 30px; border: none; cursor: pointer;" />
-                                                <input type="text" id="txtStarWidgetGlow" class="hdr-color-text" value="rgba(255, 215, 0, 0.5)" style="flex: 1; padding: 5px; background: #333; border: 1px solid #444; color: #fff; border-radius: 4px;" />
+                                                <input type="text" id="txtStarWidgetGlow" class="hdr-color-text" value="rgba(255, 215, 0, 0.5)" style="flex: 1; padding: 5px; background: var(--ratings-theme-control, #333); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); border-radius: 4px;" />
                                             </div>
                                         </div>
                                     </div>
 
                                     <!-- Custom CSS -->
-                                    <div class="star-style-card" style="background: rgba(255,255,255,0.03); border-radius: 8px; padding: 15px; grid-column: 1 / -1;">
-                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: #e0e0e0;">Custom CSS (Advanced)</div>
-                                        <div class="fieldDescription" style="margin-bottom: 10px; font-size: 0.8em; color: #888;">
+                                    <div class="star-style-card" style="background: var(--ratings-theme-subtle, rgba(255,255,255,0.03)); border-radius: 8px; padding: 15px; grid-column: 1 / -1;">
+                                        <div class="star-style-label" style="font-weight: 500; margin-bottom: 10px; color: var(--ratings-theme-muted, #e0e0e0);">Custom CSS (Advanced)</div>
+                                        <div class="fieldDescription" style="margin-bottom: 10px; font-size: 0.8em; color: var(--ratings-theme-muted, #888);">
                                             Add custom CSS for animations. Use <code>.ratings-plugin-container</code>, <code>.ratings-plugin-star</code>, etc.
                                         </div>
-                                        <textarea id="txtStarWidgetCustomCSS" style="width: 100%; height: 80px; background: #1a1a1a; border: 1px solid #444; color: #fff; font-family: monospace; font-size: 12px; padding: 8px; border-radius: 4px;" placeholder="/* Example: pulse animation */
+                                        <textarea id="txtStarWidgetCustomCSS" style="width: 100%; height: 80px; background: var(--ratings-theme-surface, #1a1a1a); border: 1px solid var(--ratings-theme-border, #444); color: var(--ratings-theme-text, #fff); font-family: monospace; font-size: 12px; padding: 8px; border-radius: 4px;" placeholder="/* Example: pulse animation */
 @keyframes starPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .ratings-plugin-star.filled { animation: starPulse 2s infinite; }"></textarea>
                                     </div>
@@ -301,7 +301,7 @@
                                 <h3 class="sectionTitle" style="font-size: 1.1em; margin-bottom: 0.3em;">Badge Display Profiles</h3>
                                 <div class="fieldDescription" style="margin-bottom: 10px;">
                                     Customize the rating badge appearance per resolution range. Choose Horizontal (width) or Vertical (height) axis matching.<br>
-                                    <span style="color:#888; font-size:0.9em;">Horizontal offset: <b>−</b> left, <b>+</b> right. Vertical offset: <b>−</b> up, <b>+</b> down.</span>
+                                    <span style="color:var(--ratings-theme-empty, #888); font-size:0.9em;">Horizontal offset: <b>−</b> left, <b>+</b> right. Vertical offset: <b>−</b> up, <b>+</b> down.</span>
                                 </div>
 
                                 <div style="overflow-x: auto;">
@@ -403,7 +403,7 @@
                                     <!-- Language Text Color -->
                                     <div class="hdr-style-card">
                                         <div class="hdr-style-label">Language Text</div>
-                                        <div class="fieldDescription" style="margin-bottom: 8px; font-size: 0.8em; color: #888;">
+                                        <div class="fieldDescription" style="margin-bottom: 8px; font-size: 0.8em; color: var(--ratings-theme-muted, #888);">
                                             Color of "EN", "ES", etc. inside globe
                                         </div>
                                         <div class="hdr-color-row">
@@ -477,9 +477,9 @@
                                     </div>
 
                                     <!-- Overall Group Opacity -->
-                                    <div class="hdr-style-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(100,180,255,0.1), rgba(100,180,255,0.05));">
+                                    <div class="hdr-style-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, var(--ratings-theme-control, rgba(100,180,255,0.1)), var(--ratings-theme-control, rgba(100,180,255,0.05)));">
                                         <div class="hdr-style-label" style="font-size: 1em;">Overall Group Opacity</div>
-                                        <div class="fieldDescription" style="margin-bottom: 12px; font-size: 0.85em; color: #888;">
+                                        <div class="fieldDescription" style="margin-bottom: 12px; font-size: 0.85em; color: var(--ratings-theme-muted, #888);">
                                             Controls transparency of the ENTIRE button group (background + buttons + icons + border - everything)
                                         </div>
                                         <div class="hdr-slider-row">
@@ -597,7 +597,7 @@
                                     <!-- Action Buttons -->
                                     <div class="hdr-style-card">
                                         <div class="hdr-style-label">Action Buttons</div>
-                                        <div class="fieldDescription" style="margin-bottom: 8px; font-size: 0.8em; color: #888;">
+                                        <div class="fieldDescription" style="margin-bottom: 8px; font-size: 0.8em; color: var(--ratings-theme-muted, #888);">
                                             Like, Dislike, Comment buttons
                                         </div>
                                         <div class="hdr-color-row">
@@ -658,9 +658,9 @@
                                     </div>
 
                                     <!-- Overall Opacity -->
-                                    <div class="hdr-style-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, rgba(100,180,255,0.1), rgba(100,180,255,0.05));">
+                                    <div class="hdr-style-card" style="grid-column: 1 / -1; background: linear-gradient(135deg, var(--ratings-theme-control, rgba(100,180,255,0.1)), var(--ratings-theme-control, rgba(100,180,255,0.05)));">
                                         <div class="hdr-style-label" style="font-size: 1em;">Overall Card Opacity</div>
-                                        <div class="fieldDescription" style="margin-bottom: 12px; font-size: 0.85em; color: #888;">
+                                        <div class="fieldDescription" style="margin-bottom: 12px; font-size: 0.85em; color: var(--ratings-theme-muted, #888);">
                                             Controls transparency of the entire review card
                                         </div>
                                         <div class="hdr-slider-row">
@@ -780,6 +780,16 @@
                                 </label>
                                 <div class="fieldDescription checkboxFieldDescription">
                                     Show the shortcuts directly when there is room. Narrow windows use the Ratings menu. Refresh the web app after saving.
+                                </div>
+                            </div>
+
+                            <div class="checkboxContainer checkboxContainer-withDescription">
+                                <label class="emby-checkbox-label">
+                                    <input id="chkFollowJellyfinBranding" type="checkbox" is="emby-checkbox" />
+                                    <span>Follow Jellyfin branding</span>
+                                </label>
+                                <div class="fieldDescription checkboxFieldDescription">
+                                    Use Jellyfin's colors across Ratings, reviews, profiles, chat, and request tools. Refresh the web app after saving.
                                 </div>
                             </div>
 
@@ -1182,7 +1192,7 @@
                                 <textarea id="txtCustomRequestFields" is="emby-input" rows="6" style="font-family: monospace;"></textarea>
                                 <div class="fieldDescription">
                                     Add custom fields to the request form. Format as a JSON array:<br>
-                                    <code style="background: #333; padding: 2px 6px; border-radius: 3px;">[{"name": "Priority", "placeholder": "High/Medium/Low", "required": false}]</code>
+                                    <code style="background: var(--ratings-theme-control, #333); padding: 2px 6px; border-radius: 3px;">[{"name": "Priority", "placeholder": "High/Medium/Low", "required": false}]</code>
                                 </div>
                             </div>
 
@@ -1209,7 +1219,7 @@
                             </div>
 
                             <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 15px;">
-                                <button type="button" is="emby-button" class="raised" id="btnExportBackup" style="background: #00a4dc;">
+                                <button type="button" is="emby-button" class="raised" id="btnExportBackup" style="background: var(--ratings-theme-primary, #00a4dc);">
                                     <span>&#128190; Export Backup</span>
                                 </button>
                                 <button type="button" is="emby-button" class="raised" id="btnImportBackup">
@@ -1218,7 +1228,7 @@
                                 <input type="file" id="backupFileInput" accept=".json" style="display: none;" />
                             </div>
 
-                            <div id="backupStatus" class="fieldDescription" style="color: #888;"></div>
+                            <div id="backupStatus" class="fieldDescription" style="color: var(--ratings-theme-muted, #888);"></div>
 
                         </div>
                     </div>
@@ -1294,7 +1304,7 @@
                                 <input id="txtKlipyApiKey" type="text" is="emby-input" />
                                 <div class="fieldDescription">
                                     API key for GIF search. Get a free key at
-                                    <a href="https://klipy.com" target="_blank" style="color: #00a4dc;">Klipy</a>
+                                    <a href="https://klipy.com" target="_blank" style="color: var(--ratings-theme-accent, #00a4dc);">Klipy</a>
                                 </div>
                             </div>
 
@@ -1303,7 +1313,7 @@
                                 <input id="txtTmdbApiToken" type="text" is="emby-input" />
                                 <div class="fieldDescription">
                                     Enables the full film-catalog search in the "Add a film" box on profiles. Get a free token at
-                                    <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: #00a4dc;">TMDB</a>
+                                    <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color: var(--ratings-theme-accent, #00a4dc);">TMDB</a>
                                     (use the API Read Access Token). Stored on the server only.
                                 </div>
                             </div>
@@ -1349,7 +1359,7 @@
                             <h3 class="sectionTitle" style="font-size: 1.1em; margin-top: 1.5em; margin-bottom: 0.3em;">Moderator System</h3>
                             <div class="fieldDescription" style="margin-bottom: 10px;">
                                 Configure limits and permissions for the 3-level moderator hierarchy.<br>
-                                <span style="color:#888; font-size:0.9em;">
+                                <span style="color:var(--ratings-theme-muted, #888); font-size:0.9em;">
                                     Level 1: Snooze, delete messages, change user styles<br>
                                     Level 2: All Level 1 + temporary bans<br>
                                     Level 3: All Level 2 + permanent bans, media bans, manage Level 1-2 mods
@@ -1424,7 +1434,7 @@
                 line-height: 1;
                 font-variant-numeric: tabular-nums;
                 letter-spacing: -0.04em;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
                 text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.55);
                 pointer-events: none;
                 animation: ratingsNumPop 0.22s ease-out both;
@@ -1498,7 +1508,7 @@
 
             /* Collapsible settings groups - border and radius only, margin handled above */
             .settings-group {
-                border: 1px solid rgba(255,255,255,0.1);
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.1));
                 border-radius: 8px;
             }
             .settings-group-header {
@@ -1507,21 +1517,21 @@
                 gap: 10px;
                 padding: 12px 16px;
                 cursor: pointer;
-                background: rgba(255,255,255,0.04);
+                background: var(--ratings-theme-subtle, rgba(255,255,255,0.04));
                 font-size: 1.15em;
                 font-weight: 600;
-                color: #ddd;
+                color: var(--ratings-theme-muted, #ddd);
                 user-select: none;
                 transition: background 0.15s;
             }
             .settings-group-header:hover {
-                background: rgba(255,255,255,0.08);
+                background: var(--ratings-theme-hover, rgba(255,255,255,0.08));
             }
             .settings-group-arrow {
                 font-size: 0.7em;
                 transition: transform 0.2s ease;
                 display: inline-block;
-                color: #888;
+                color: var(--ratings-theme-muted, #888);
             }
             .settings-group.collapsed .settings-group-arrow {
                 transform: rotate(-90deg);
@@ -1542,24 +1552,24 @@
             .bp-table th {
                 text-align: left;
                 padding: 6px 6px;
-                color: #999;
+                color: var(--ratings-theme-muted, #999);
                 font-weight: 500;
                 font-size: 0.9em;
-                border-bottom: 1px solid rgba(255,255,255,0.15);
+                border-bottom: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.15));
                 white-space: nowrap;
             }
             .bp-table td {
                 padding: 4px 4px;
                 vertical-align: middle;
-                border-bottom: 1px solid rgba(255,255,255,0.06);
+                border-bottom: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.06));
             }
             .bp-table input[type="number"] {
                 width: 70px;
                 padding: 4px 6px;
-                background: rgba(0,0,0,0.3);
-                border: 1px solid rgba(255,255,255,0.15);
+                background: var(--ratings-theme-canvas, rgba(0,0,0,0.3));
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.15));
                 border-radius: 4px;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
                 font-size: 0.95em;
                 box-sizing: border-box;
             }
@@ -1570,7 +1580,7 @@
             }
             .bp-table .bp-axis-label {
                 font-weight: 500;
-                color: #ccc;
+                color: var(--ratings-theme-muted, #ccc);
                 font-size: 0.95em;
             }
             .bp-table .btn-remove-row {
@@ -1595,20 +1605,20 @@
                 margin-bottom: 20px;
             }
             .hdr-style-card {
-                background: rgba(255,255,255,0.03);
-                border: 1px solid rgba(255,255,255,0.08);
+                background: var(--ratings-theme-subtle, rgba(255,255,255,0.03));
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.08));
                 border-radius: 12px;
                 padding: 16px;
                 transition: border-color 0.2s, background 0.2s;
             }
             .hdr-style-card:hover {
-                border-color: rgba(255,255,255,0.15);
-                background: rgba(255,255,255,0.05);
+                border-color: var(--ratings-theme-border, rgba(255,255,255,0.15));
+                background: var(--ratings-theme-hover, rgba(255,255,255,0.05));
             }
             .hdr-style-label {
                 font-size: 0.9em;
                 font-weight: 600;
-                color: #e0e0e0;
+                color: var(--ratings-theme-muted, #e0e0e0);
                 margin-bottom: 12px;
                 letter-spacing: 0.3px;
             }
@@ -1631,28 +1641,28 @@
                 padding: 0;
             }
             .hdr-color-picker::-webkit-color-swatch {
-                border: 2px solid rgba(255,255,255,0.2);
+                border: 2px solid var(--ratings-theme-border, rgba(255,255,255,0.2));
                 border-radius: 50%;
-                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                box-shadow: 0 2px 8px var(--ratings-theme-shadow, rgba(0,0,0,0.3));
             }
             .hdr-color-picker::-moz-color-swatch {
-                border: 2px solid rgba(255,255,255,0.2);
+                border: 2px solid var(--ratings-theme-border, rgba(255,255,255,0.2));
                 border-radius: 50%;
             }
             .hdr-color-text {
                 flex: 1;
-                background: rgba(0,0,0,0.3);
-                border: 1px solid rgba(255,255,255,0.12);
+                background: var(--ratings-theme-canvas, rgba(0,0,0,0.3));
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.12));
                 border-radius: 8px;
                 padding: 10px 12px;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
                 font-size: 0.9em;
                 font-family: monospace;
                 transition: border-color 0.2s;
             }
             .hdr-color-text:focus {
                 outline: none;
-                border-color: rgba(100,180,255,0.5);
+                border-color: var(--ratings-theme-accent, rgba(100,180,255,0.5));
             }
             .hdr-slider-row {
                 display: flex;
@@ -1665,7 +1675,7 @@
             }
             .hdr-slider-label {
                 font-size: 0.8em;
-                color: #888;
+                color: var(--ratings-theme-muted, #888);
                 min-width: 55px;
             }
             .hdr-slider {
@@ -1673,7 +1683,7 @@
                 height: 6px;
                 -webkit-appearance: none;
                 appearance: none;
-                background: rgba(255,255,255,0.1);
+                background: var(--ratings-theme-subtle, rgba(255,255,255,0.1));
                 border-radius: 3px;
                 outline: none;
                 cursor: pointer;
@@ -1683,10 +1693,10 @@
                 appearance: none;
                 width: 18px;
                 height: 18px;
-                background: linear-gradient(135deg, #64b5f6, #42a5f5);
+                background: linear-gradient(135deg, var(--ratings-theme-primary, #64b5f6), var(--ratings-theme-primary, #42a5f5));
                 border-radius: 50%;
                 cursor: pointer;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                box-shadow: 0 2px 6px var(--ratings-theme-shadow, rgba(0,0,0,0.3));
                 transition: transform 0.15s;
             }
             .hdr-slider::-webkit-slider-thumb:hover {
@@ -1695,15 +1705,15 @@
             .hdr-slider::-moz-range-thumb {
                 width: 18px;
                 height: 18px;
-                background: linear-gradient(135deg, #64b5f6, #42a5f5);
+                background: linear-gradient(135deg, var(--ratings-theme-primary, #64b5f6), var(--ratings-theme-primary, #42a5f5));
                 border-radius: 50%;
                 cursor: pointer;
                 border: none;
-                box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+                box-shadow: 0 2px 6px var(--ratings-theme-shadow, rgba(0,0,0,0.3));
             }
             .hdr-slider-value {
                 font-size: 0.85em;
-                color: #64b5f6;
+                color: var(--ratings-theme-accent, #64b5f6);
                 font-weight: 600;
                 min-width: 45px;
                 text-align: right;
@@ -1711,11 +1721,11 @@
             .hdr-num-input {
                 width: 70px;
                 margin-top: 10px;
-                background: rgba(0,0,0,0.3);
-                border: 1px solid rgba(255,255,255,0.12);
+                background: var(--ratings-theme-canvas, rgba(0,0,0,0.3));
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.12));
                 border-radius: 8px;
                 padding: 8px 10px;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
                 font-size: 0.9em;
                 text-align: center;
             }
@@ -1731,7 +1741,7 @@
             .hdr-toggle-slider {
                 width: 44px;
                 height: 24px;
-                background: rgba(255,255,255,0.15);
+                background: var(--ratings-theme-subtle, rgba(255,255,255,0.15));
                 border-radius: 12px;
                 position: relative;
                 transition: background 0.25s;
@@ -1746,28 +1756,28 @@
                 background: #fff;
                 border-radius: 50%;
                 transition: transform 0.25s;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+                box-shadow: 0 2px 4px var(--ratings-theme-shadow, rgba(0,0,0,0.2));
             }
             .hdr-toggle input:checked + .hdr-toggle-slider {
-                background: linear-gradient(135deg, #64b5f6, #42a5f5);
+                background: linear-gradient(135deg, var(--ratings-theme-primary, #64b5f6), var(--ratings-theme-primary, #42a5f5));
             }
             .hdr-toggle input:checked + .hdr-toggle-slider::after {
                 transform: translateX(20px);
             }
             .hdr-toggle-text {
                 font-size: 0.85em;
-                color: #aaa;
+                color: var(--ratings-theme-muted, #aaa);
             }
             .hdr-preview-container {
-                background: linear-gradient(145deg, #0d0d0d, #1a1a1a);
-                border: 1px solid rgba(255,255,255,0.08);
+                background: linear-gradient(145deg, var(--ratings-theme-surface, #0d0d0d), var(--ratings-theme-surface, #1a1a1a));
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.08));
                 border-radius: 12px;
                 padding: 20px;
                 margin-top: 10px;
             }
             .hdr-preview-label {
                 font-size: 0.85em;
-                color: #666;
+                color: var(--ratings-theme-muted, #666);
                 margin-bottom: 15px;
                 text-transform: uppercase;
                 letter-spacing: 1px;
@@ -1806,10 +1816,10 @@
                 position: absolute;
                 top: 100%;
                 left: 0;
-                background: #2a2a2a;
-                border: 1px solid rgba(255,255,255,0.2);
+                background: var(--ratings-theme-surface, #2a2a2a);
+                border: 1px solid var(--ratings-theme-border, rgba(255,255,255,0.2));
                 border-radius: 6px;
-                box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+                box-shadow: 0 4px 12px var(--ratings-theme-shadow, rgba(0,0,0,0.5));
                 z-index: 100;
                 min-width: 180px;
                 overflow: hidden;
@@ -1818,12 +1828,12 @@
             .axis-dropdown-item {
                 padding: 8px 14px;
                 cursor: pointer;
-                color: #ddd;
+                color: var(--ratings-theme-muted, #ddd);
                 font-size: 0.9em;
                 transition: background 0.1s;
             }
             .axis-dropdown-item:hover {
-                background: rgba(255,255,255,0.1);
+                background: var(--ratings-theme-hover, rgba(255,255,255,0.1));
             }
 
             /* Backup warning styles */
@@ -1852,12 +1862,12 @@
                 width: 320px;
                 padding: 14px;
                 border-radius: 12px;
-                background: rgba(30, 30, 30, 0.95);
-                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: var(--ratings-theme-surface, rgba(30, 30, 30, 0.95));
+                border: 1px solid var(--ratings-theme-border, rgba(255, 255, 255, 0.1));
                 transition: all 0.2s ease;
             }
             .preview-review-card:hover {
-                background: rgba(40, 40, 40, 0.95);
+                background: var(--ratings-theme-hover, rgba(40, 40, 40, 0.95));
             }
             .preview-review-header {
                 display: flex;
@@ -1869,13 +1879,13 @@
                 width: 40px;
                 height: 40px;
                 border-radius: 50%;
-                background: #444;
+                background: var(--ratings-theme-control, #444);
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 font-weight: 600;
                 font-size: 1.1em;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
             }
             .preview-review-user-info {
                 flex: 1;
@@ -1884,11 +1894,11 @@
             }
             .preview-review-username {
                 font-weight: 600;
-                color: #fff;
+                color: var(--ratings-theme-text, #fff);
                 font-size: 0.95em;
             }
             .preview-review-timestamp {
-                color: #888;
+                color: var(--ratings-theme-muted, #888);
                 font-size: 0.8em;
             }
             .preview-review-rating {
@@ -1896,14 +1906,14 @@
                 align-items: center;
                 gap: 4px;
                 font-weight: 600;
-                color: #888;
+                color: var(--ratings-theme-muted, #888);
             }
             .preview-review-star {
-                color: #ffd700;
+                color: var(--ratings-theme-accent, #ffd700);
                 font-size: 1.1em;
             }
             .preview-review-text {
-                color: #ccc;
+                color: var(--ratings-theme-muted, #ccc);
                 font-size: 0.9em;
                 line-height: 1.4;
                 margin-bottom: 12px;
@@ -1915,7 +1925,7 @@
             .preview-action-btn {
                 background: none;
                 border: none;
-                color: #888;
+                color: var(--ratings-theme-muted, #888);
                 cursor: pointer;
                 padding: 4px 8px;
                 border-radius: 4px;
@@ -1926,8 +1936,8 @@
                 transition: all 0.2s;
             }
             .preview-action-btn:hover {
-                color: #fff;
-                background: rgba(255,255,255,0.1);
+                color: var(--ratings-theme-text, #fff);
+                background: var(--ratings-theme-hover, rgba(255,255,255,0.1));
             }
             .preview-action-btn.preview-liked {
                 color: #4CAF50;
@@ -2399,6 +2409,8 @@
             function updateStarWidgetPreview() {
                 var preview = document.getElementById('starWidgetPreview');
                 if (!preview) return;
+                var branded = document.getElementById('chkFollowJellyfinBranding').checked;
+                preview.toggleAttribute('data-ratings-branding', branded);
 
                 // Text visibility
                 var showStats = document.getElementById('chkShowRatingStats');
@@ -2411,7 +2423,7 @@
 
                 // Background
                 var bgEl = document.getElementById('txtStarWidgetBg');
-                preview.style.background = bgEl ? bgEl.value : 'rgba(0, 0, 0, 0.6)';
+                preview.style.background = branded ? 'var(--ratings-theme-surface)' : (bgEl ? bgEl.value : 'rgba(0, 0, 0, 0.6)');
 
                 // Border
                 var borderEnabled = document.getElementById('chkStarWidgetBorder');
@@ -2419,6 +2431,7 @@
                 var borderRadiusEl = document.getElementById('sliderStarWidgetRadius');
                 var hasBorder = borderEnabled && borderEnabled.checked;
                 preview.style.border = hasBorder ? ('1px solid ' + (borderColorEl ? borderColorEl.value : 'rgba(255,255,255,0.3)')) : 'none';
+                if (branded && hasBorder) preview.style.borderColor = 'var(--ratings-theme-border)';
                 preview.style.borderRadius = (borderRadiusEl ? borderRadiusEl.value : 6) + 'px';
 
                 // Glow
@@ -2432,6 +2445,10 @@
                 var emptyColorEl = document.getElementById('txtStarEmptyColor');
                 var filledColor = filledColorEl ? filledColorEl.value : '#ffd700';
                 var emptyColor = emptyColorEl ? emptyColorEl.value : '#555';
+                if (branded) {
+                    filledColor = 'var(--ratings-theme-accent)';
+                    emptyColor = 'var(--ratings-theme-empty)';
+                }
 
                 var stars = preview.querySelectorAll('.preview-star');
                 stars.forEach(function(star) {
@@ -2510,7 +2527,7 @@
                 starWidgetControlsInitialized = true;
 
                 // Text toggles
-                ['chkShowRatingStats', 'chkShowYourRating'].forEach(function(id) {
+                ['chkShowRatingStats', 'chkShowYourRating', 'chkFollowJellyfinBranding'].forEach(function(id) {
                     var el = document.getElementById(id);
                     if (el) el.addEventListener('change', updateStarWidgetPreview);
                 });
@@ -2956,6 +2973,7 @@
                     document.querySelector('#txtNotificationExcludedPaths').value = config.NotificationExcludedPaths || '';
                     document.querySelector('#chkEnableEpisodeGrouping').checked = config.EnableEpisodeGrouping;
                     document.querySelector('#chkShowRatingsShortcutsInToolbar').checked = config.ShowRatingsShortcutsInToolbar === true;
+                    document.querySelector('#chkFollowJellyfinBranding').checked = config.FollowJellyfinBranding === true;
                     document.querySelector('#chkShowSearchButton').checked = config.ShowSearchButton;
                     document.querySelector('#chkSearchExcludeEpisodes').checked = config.SearchExcludeEpisodes !== false;
                     document.querySelector('#chkShowLanguageSwitch').checked = config.ShowLanguageSwitch;
@@ -3286,6 +3304,7 @@
                     config.EnableEpisodeGrouping = document.querySelector('#chkEnableEpisodeGrouping').checked;
                     config.ShowSearchButton = document.querySelector('#chkShowSearchButton').checked;
                     config.ShowRatingsShortcutsInToolbar = document.querySelector('#chkShowRatingsShortcutsInToolbar').checked;
+                    config.FollowJellyfinBranding = document.querySelector('#chkFollowJellyfinBranding').checked;
                     config.SearchExcludeEpisodes = document.querySelector('#chkSearchExcludeEpisodes').checked;
                     config.ShowLanguageSwitch = document.querySelector('#chkShowLanguageSwitch').checked;
                     config.ShowHeaderLanguageButton = document.querySelector('#chkShowHeaderLanguageButton').checked;

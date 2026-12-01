@@ -414,7 +414,7 @@
                 var selected = code === self.currentLanguage ? ' selected' : '';
                 return '<option value="' + code + '"' + selected + '>' + langNames[code] + '</option>';
             }).join('');
-            return '<select id="' + id + '" class="language-selector" style="padding:4px 8px;border-radius:4px;border:1px solid rgba(255,255,255,0.2);background:#1a1a1a;color:#fff;font-size:12px;cursor:pointer;">' + options + '</select>';
+            return '<select id="' + id + '" class="language-selector" style="padding:4px 8px;border-radius:4px;border:1px solid var(--ratings-theme-border, rgba(255,255,255,0.2));background:var(--ratings-theme-surface, #1a1a1a);color:var(--ratings-theme-text, #fff);font-size:12px;cursor:pointer;">' + options + '</select>';
         },
 
         /**
@@ -655,6 +655,7 @@
          */
         _startSubsystems: function (config) {
             var self = this;
+            document.documentElement.toggleAttribute('data-ratings-branding', config.FollowJellyfinBranding === true);
 
             // Always-on: theme compatibility, page observation, core buttons.
             this.applyElegantFinFix();
@@ -1481,10 +1482,10 @@
                 var initial = (user.username || '?')[0].toUpperCase();
                 html += '<div class="social-friend-item" style="justify-content:space-between;">' +
                     '<div style="display:flex;align-items:center;gap:10px;">' +
-                    '<div class="social-friend-avatar" style="background:#666;">' + initial + '</div>' +
+                    '<div class="social-friend-avatar" style="background:var(--ratings-theme-control, #666);">' + initial + '</div>' +
                     '<div class="social-friend-info">' +
                     '<div class="social-friend-name">' + self.escapeHtml(user.username) + '</div>' +
-                    '<div class="social-friend-status" style="color:#888;">' + self.t('blocked') + '</div>' +
+                    '<div class="social-friend-status" style="color:var(--ratings-theme-muted, #888);">' + self.t('blocked') + '</div>' +
                     '</div></div>' +
                     '<button class="social-btn-unblock" onclick="RatingsPlugin.unblockUser(\'' + self.escapeJs(user.userId) + '\')">' + self.t('unblock') + '</button>' +
                     '</div>';
@@ -1516,9 +1517,9 @@
 
                 html += '<div class="social-friend-item social-online-item" data-userid="' + self.escapeHtml(user.userId) + '" onclick="RatingsPlugin.navigateToProfile(\'' + safeUserId + '\')" style="display:flex;align-items:center;padding:6px 8px;cursor:pointer;">' +
                     '<div style="position:relative;flex-shrink:0;">' +
-                    '<div style="background:#333;color:#fff;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:12px;">' +
+                    '<div style="background:var(--ratings-theme-control, #333);color:var(--ratings-theme-text, #fff);display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;font-size:12px;">' +
                     self.escapeHtml(user.username.charAt(0).toUpperCase()) + '</div>' +
-                    '<div style="background:' + statusColor + ';width:8px;height:8px;border-radius:50%;position:absolute;bottom:0;right:0;border:2px solid #1a1a1a;"></div>' +
+                    '<div style="background:' + statusColor + ';width:8px;height:8px;border-radius:50%;position:absolute;bottom:0;right:0;border:2px solid var(--ratings-theme-border, #1a1a1a);"></div>' +
                     '</div>' +
                     '<span style="margin-left:8px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + self.escapeHtml(user.username) + friendBadge + '</span>' +
                     '<span style="margin-left:6px;font-size:11px;color:' + statusColor + ';">' + user.status + '</span>' +
@@ -2791,8 +2792,8 @@
 
             content.innerHTML = `
                 <div style="padding: 10px;">
-                    <div style="margin-bottom: 10px; color: #888; font-size: 12px;">${RatingsPlugin.t('searchForUsersToAddAsFriends')}</div>
-                    <input type="text" id="social-user-search" placeholder="${RatingsPlugin.t('enterUsername')}" style="width:100%;padding:10px;border:1px solid #444;border-radius:6px;background:#2a2a2a;color:#fff;font-size:14px;">
+                    <div style="margin-bottom: 10px; color: var(--ratings-theme-muted, #888); font-size: 12px;">${RatingsPlugin.t('searchForUsersToAddAsFriends')}</div>
+                    <input type="text" id="social-user-search" placeholder="${RatingsPlugin.t('enterUsername')}" style="width:100%;padding:10px;border:1px solid var(--ratings-theme-border, #444);border-radius:6px;background:var(--ratings-theme-surface, #2a2a2a);color:var(--ratings-theme-text, #fff);font-size:14px;">
                     <div id="social-user-results" style="margin-top: 10px;"></div>
                 </div>
             `;
@@ -2805,7 +2806,7 @@
                 var query = searchInput.value.trim();
 
                 if (query.length < 2) {
-                    document.getElementById('social-user-results').innerHTML = '<div style="color:#666;font-size:12px;padding:10px;">' + RatingsPlugin.t('typeAtLeast2Characters') + '</div>';
+                    document.getElementById('social-user-results').innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;padding:10px;">' + RatingsPlugin.t('typeAtLeast2Characters') + '</div>';
                     return;
                 }
 
@@ -2828,7 +2829,7 @@
             var headers = { 'Authorization': RatingsPlugin.authHeader() };
             var resultsDiv = document.getElementById('social-user-results');
 
-            resultsDiv.innerHTML = '<div style="color:#666;font-size:12px;padding:10px;">' + RatingsPlugin.t('searching') + '</div>';
+            resultsDiv.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;padding:10px;">' + RatingsPlugin.t('searching') + '</div>';
 
             fetch(baseUrl + '/Social/SearchUsers?query=' + encodeURIComponent(query) + '&limit=10', {
                 method: 'GET',
@@ -2853,7 +2854,7 @@
             if (!resultsDiv) return;
 
             if (users.length === 0) {
-                resultsDiv.innerHTML = '<div style="color:#666;font-size:12px;padding:10px;">' + RatingsPlugin.t('chatNoUsers') + '</div>';
+                resultsDiv.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;padding:10px;">' + RatingsPlugin.t('chatNoUsers') + '</div>';
                 return;
             }
 
@@ -2868,11 +2869,11 @@
                 } else if (user.hasPendingRequest) {
                     buttonHtml = '<span style="color:#ff9800;font-size:12px;">' + RatingsPlugin.t('requestSent') + '</span>';
                 } else if (user.hasIncomingRequest) {
-                    buttonHtml = '<button onclick="event.stopPropagation();RatingsPlugin.acceptIncomingFromSearch(\'' + safeUserId + '\')" style="background:#4caf50;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">' + self.t('accept') + '</button>';
+                    buttonHtml = '<button onclick="event.stopPropagation();RatingsPlugin.acceptIncomingFromSearch(\'' + safeUserId + '\')" style="background:#4caf50;color:var(--ratings-theme-on-accent, #fff);border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">' + self.t('accept') + '</button>';
                 } else if (user.canSendRequest) {
-                    buttonHtml = '<button onclick="event.stopPropagation();RatingsPlugin.sendFriendRequestFromSearch(\'' + safeUserId + '\', this)" style="background:#00a4dc;color:#fff;border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">' + self.t('addFriend') + '</button>';
+                    buttonHtml = '<button onclick="event.stopPropagation();RatingsPlugin.sendFriendRequestFromSearch(\'' + safeUserId + '\', this)" style="background:var(--ratings-theme-primary, #00a4dc);color:var(--ratings-theme-on-accent, #fff);border:none;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;">' + self.t('addFriend') + '</button>';
                 } else {
-                    buttonHtml = '<span style="color:#666;font-size:11px;">' + RatingsPlugin.t('notAcceptingRequests') + '</span>';
+                    buttonHtml = '<span style="color:var(--ratings-theme-muted, #666);font-size:11px;">' + RatingsPlugin.t('notAcceptingRequests') + '</span>';
                 }
 
                 html += '<div class="social-friend-item" onclick="RatingsPlugin.navigateToProfile(\'' + safeUserId + '\')" style="justify-content:space-between;cursor:pointer;">' +
@@ -3684,53 +3685,53 @@
 @media(max-width:900px){.social-profile-page.letterboxd-style .lb-overview.lb-grid{grid-template-columns:1fr;}}
 .social-profile-page.letterboxd-style .lb-main{min-width:0;display:flex;flex-direction:column;gap:28px;}
 .social-profile-page.letterboxd-style .lb-sidebar{display:flex;flex-direction:column;gap:16px;position:sticky;top:8px;}
-.social-profile-page.letterboxd-style .lb-sec-title{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:#9ab0c3;margin:0 0 14px;font-weight:700;border-bottom:1px solid #2c3440;padding-bottom:9px;}
-.social-profile-page.letterboxd-style .lb-side-card{background:linear-gradient(180deg,#202831,#1a212a);border:1px solid #2c3440;border-radius:14px;padding:14px 15px;box-shadow:0 2px 10px rgba(0,0,0,.25);}
-.social-profile-page.letterboxd-style .lb-side-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8fa3b5;margin:0 0 11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
-.social-profile-page.letterboxd-style .lb-side-count{background:#2c3440;color:#9ab;border-radius:10px;padding:1px 8px;font-size:11px;}
+.social-profile-page.letterboxd-style .lb-sec-title{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--ratings-theme-muted, #9ab0c3);margin:0 0 14px;font-weight:700;border-bottom:1px solid var(--ratings-theme-border, #2c3440);padding-bottom:9px;}
+.social-profile-page.letterboxd-style .lb-side-card{background:linear-gradient(180deg,var(--ratings-theme-canvas, #202831),var(--ratings-theme-canvas, #1a212a));border:1px solid var(--ratings-theme-border, #2c3440);border-radius:14px;padding:14px 15px;box-shadow:0 2px 10px var(--ratings-theme-shadow, rgba(0,0,0,.25));}
+.social-profile-page.letterboxd-style .lb-side-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ratings-theme-muted, #8fa3b5);margin:0 0 11px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.social-profile-page.letterboxd-style .lb-side-count{background:var(--ratings-theme-control, #2c3440);color:var(--ratings-theme-muted, #9ab);border-radius:10px;padding:1px 8px;font-size:11px;}
 .social-profile-page.letterboxd-style .lb-poster-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;}
 .social-profile-page.letterboxd-style .lb-poster-card{cursor:pointer;transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s;}
-.social-profile-page.letterboxd-style .lb-poster-card:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 14px 30px rgba(0,0,0,.55);}
+.social-profile-page.letterboxd-style .lb-poster-card:hover{transform:translateY(-6px) scale(1.05);box-shadow:0 14px 30px var(--ratings-theme-shadow, rgba(0,0,0,.55));}
 .social-profile-page.letterboxd-style .lb-poster-card:active{transform:scale(.94);}
-.social-profile-page.letterboxd-style .lb-poster-img{width:100%;aspect-ratio:2/3;border-radius:9px;background:#2c3440 center/cover no-repeat;border:1px solid #34404d;}
-.social-profile-page.letterboxd-style .lb-poster-img.lb-poster-noimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-sizing:border-box;text-align:center;color:#9ab;font-size:13px;line-height:1.3;overflow:hidden;word-break:break-word;}
-.social-profile-page.letterboxd-style .lb-poster-noimg small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#678;}
+.social-profile-page.letterboxd-style .lb-poster-img{width:100%;aspect-ratio:2/3;border-radius:9px;background:var(--ratings-theme-control, #2c3440) center/cover no-repeat;border:1px solid var(--ratings-theme-border, #34404d);}
+.social-profile-page.letterboxd-style .lb-poster-img.lb-poster-noimg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;box-sizing:border-box;text-align:center;color:var(--ratings-theme-muted, #9ab);font-size:13px;line-height:1.3;overflow:hidden;word-break:break-word;}
+.social-profile-page.letterboxd-style .lb-poster-noimg small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ratings-theme-muted, #678);}
 @supports not (aspect-ratio:1/1){.social-profile-page.letterboxd-style .lb-poster-img{height:0;padding-top:150%;}.social-profile-page.letterboxd-style .lb-poster-img.lb-poster-noimg{height:auto;padding-top:10px;min-height:150px;}}
 .social-profile-page.letterboxd-style .lb-poster-stars{font-size:11px;margin-top:5px;text-align:center;}
-.social-profile-page.letterboxd-style .lb-rev2{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #232b34;transition:transform .15s;}
+.social-profile-page.letterboxd-style .lb-rev2{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--ratings-theme-border, #232b34);transition:transform .15s;}
 .social-profile-page.letterboxd-style .lb-rev2:hover{transform:translateX(3px);}
-.social-profile-page.letterboxd-style .lb-rev2-poster{flex:0 0 56px;height:84px;border-radius:7px;background:#2c3440 center/cover no-repeat;border:1px solid #34404d;}
+.social-profile-page.letterboxd-style .lb-rev2-poster{flex:0 0 56px;height:84px;border-radius:7px;background:var(--ratings-theme-control, #2c3440) center/cover no-repeat;border:1px solid var(--ratings-theme-border, #34404d);}
 .social-profile-page.letterboxd-style .lb-rev2-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:5px;}
-.social-profile-page.letterboxd-style .lb-rev2-title{font-weight:700;color:#fff;font-size:15px;}
-.social-profile-page.letterboxd-style .lb-rev2-text{margin:0;color:#b9c6d2;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.social-profile-page.letterboxd-style .lb-addmedia-input{width:100%;box-sizing:border-box;background:#14181c;border:1px solid #2c3440;border-radius:9px;color:#fff;padding:9px 11px;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
-.social-profile-page.letterboxd-style .lb-addmedia-input:focus{border-color:#00e054;box-shadow:0 0 0 3px rgba(0,224,84,.15);}
+.social-profile-page.letterboxd-style .lb-rev2-title{font-weight:700;color:var(--ratings-theme-text, #fff);font-size:15px;}
+.social-profile-page.letterboxd-style .lb-rev2-text{margin:0;color:var(--ratings-theme-muted, #b9c6d2);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.social-profile-page.letterboxd-style .lb-addmedia-input{width:100%;box-sizing:border-box;background:var(--ratings-theme-canvas, #14181c);border:1px solid var(--ratings-theme-border, #2c3440);border-radius:9px;color:var(--ratings-theme-text, #fff);padding:9px 11px;font-size:13px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.social-profile-page.letterboxd-style .lb-addmedia-input:focus{border-color:var(--ratings-theme-accent, #00e054);box-shadow:0 0 0 3px rgba(0,224,84,.15);}
 .social-profile-page.letterboxd-style .lb-addmedia-results{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
 .social-profile-page.letterboxd-style .lb-am-row{display:flex;align-items:center;gap:9px;padding:6px;border-radius:8px;cursor:pointer;transition:background .15s,transform .15s;}
-.social-profile-page.letterboxd-style .lb-am-row:hover{background:#2c3440;transform:translateX(2px);}
-.social-profile-page.letterboxd-style .lb-am-poster{flex:0 0 30px;height:45px;border-radius:4px;background:#2c3440 center/cover no-repeat;}
+.social-profile-page.letterboxd-style .lb-am-row:hover{background:var(--ratings-theme-hover, #2c3440);transform:translateX(2px);}
+.social-profile-page.letterboxd-style .lb-am-poster{flex:0 0 30px;height:45px;border-radius:4px;background:var(--ratings-theme-control, #2c3440) center/cover no-repeat;}
 .social-profile-page.letterboxd-style .lb-am-info{flex:1;min-width:0;display:flex;flex-direction:column;}
-.social-profile-page.letterboxd-style .lb-am-name{color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.social-profile-page.letterboxd-style .lb-am-year{color:#8fa3b5;font-size:11px;}
+.social-profile-page.letterboxd-style .lb-am-name{color:var(--ratings-theme-text, #fff);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.social-profile-page.letterboxd-style .lb-am-year{color:var(--ratings-theme-muted, #8fa3b5);font-size:11px;}
 .social-profile-page.letterboxd-style .lb-am-watch{color:#00e054;}
-.social-profile-page.letterboxd-style .lb-am-request{margin-top:6px;width:100%;background:#2c3440;color:#fff;border:1px dashed #4a5765;border-radius:9px;padding:9px;cursor:pointer;font-size:13px;transition:background .2s,transform .12s,border-color .2s;}
-.social-profile-page.letterboxd-style .lb-am-request:hover{background:#00e054;color:#14181c;border-color:#00e054;}
+.social-profile-page.letterboxd-style .lb-am-request{margin-top:6px;width:100%;background:var(--ratings-theme-control, #2c3440);color:var(--ratings-theme-text, #fff);border:1px dashed var(--ratings-theme-border, #4a5765);border-radius:9px;padding:9px;cursor:pointer;font-size:13px;transition:background .2s,transform .12s,border-color .2s;}
+.social-profile-page.letterboxd-style .lb-am-request:hover{background:var(--ratings-theme-primary, #00e054);color:var(--ratings-theme-on-accent, #14181c);border-color:var(--ratings-theme-accent, #00e054);}
 .social-profile-page.letterboxd-style .lb-am-request:active{transform:scale(.96);}
 .social-profile-page.letterboxd-style .lb-am-ok{color:#00e054;font-size:13px;padding:6px 2px;}
 .social-profile-page.letterboxd-style .lb-side-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.social-profile-page.letterboxd-style .lb-side-stat{background:#14181c;border-radius:9px;padding:9px;text-align:center;border:1px solid #232b34;transition:transform .15s,border-color .2s;}
-.social-profile-page.letterboxd-style .lb-side-stat:hover{transform:translateY(-2px);border-color:#00e054;}
-.social-profile-page.letterboxd-style .lb-ss-num{display:block;font-size:19px;font-weight:800;color:#fff;}
-.social-profile-page.letterboxd-style .lb-ss-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#8fa3b5;}
-.social-profile-page.letterboxd-style .lb-side-list-row{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #232b34;cursor:pointer;transition:padding-left .15s,color .15s;}
-.social-profile-page.letterboxd-style .lb-side-list-row:hover{padding-left:9px;color:#00e054;}
-.social-profile-page.letterboxd-style .lb-sl-name{color:#dfe7ee;font-size:13px;}
-.social-profile-page.letterboxd-style .lb-sl-count{color:#8fa3b5;font-size:12px;}
-.social-profile-page.letterboxd-style .lb-empty-mini{color:#6b7b8a;font-size:12px;padding:6px 0;}
+.social-profile-page.letterboxd-style .lb-side-stat{background:var(--ratings-theme-canvas, #14181c);border-radius:9px;padding:9px;text-align:center;border:1px solid var(--ratings-theme-border, #232b34);transition:transform .15s,border-color .2s;}
+.social-profile-page.letterboxd-style .lb-side-stat:hover{transform:translateY(-2px);border-color:var(--ratings-theme-accent, #00e054);}
+.social-profile-page.letterboxd-style .lb-ss-num{display:block;font-size:19px;font-weight:800;color:var(--ratings-theme-text, #fff);}
+.social-profile-page.letterboxd-style .lb-ss-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ratings-theme-muted, #8fa3b5);}
+.social-profile-page.letterboxd-style .lb-side-list-row{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid var(--ratings-theme-border, #232b34);cursor:pointer;transition:padding-left .15s,color .15s;}
+.social-profile-page.letterboxd-style .lb-side-list-row:hover{padding-left:9px;color:var(--ratings-theme-accent, #00e054);}
+.social-profile-page.letterboxd-style .lb-sl-name{color:var(--ratings-theme-text, #dfe7ee);font-size:13px;}
+.social-profile-page.letterboxd-style .lb-sl-count{color:var(--ratings-theme-muted, #8fa3b5);font-size:12px;}
+.social-profile-page.letterboxd-style .lb-empty-mini{color:var(--ratings-theme-muted, #6b7b8a);font-size:12px;padding:6px 0;}
 .social-profile-page.letterboxd-style .lb-side-card .lb-dist-chart{display:flex;align-items:flex-end;gap:4px;height:70px;}
 .social-profile-page.letterboxd-style .lb-side-card .lb-dist-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;}
-.social-profile-page.letterboxd-style .lb-side-card .lb-dist-bar{width:100%;background:linear-gradient(180deg,#00e054,#00a840);border-radius:3px 3px 0 0;min-height:2px;transition:height .7s cubic-bezier(.2,.7,.2,1);}
-.social-profile-page.letterboxd-style .lb-side-card .lb-dist-label{font-size:9px;color:#8fa3b5;margin-top:3px;}
+.social-profile-page.letterboxd-style .lb-side-card .lb-dist-bar{width:100%;background:linear-gradient(180deg,var(--ratings-theme-primary, #00e054),var(--ratings-theme-primary, #00a840));border-radius:3px 3px 0 0;min-height:2px;transition:height .7s cubic-bezier(.2,.7,.2,1);}
+.social-profile-page.letterboxd-style .lb-side-card .lb-dist-label{font-size:9px;color:var(--ratings-theme-muted, #8fa3b5);margin-top:3px;}
 @keyframes lbFadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
 .social-profile-page.letterboxd-style .lb-anim{animation:lbFadeUp .55s cubic-bezier(.2,.7,.2,1) both;}
 .social-profile-page.letterboxd-style .lb-main .lb-anim:nth-child(2){animation-delay:.07s;}
@@ -3741,31 +3742,31 @@
 .social-profile-page.letterboxd-style .lb-sidebar .lb-anim:nth-child(5){animation-delay:.29s;}
 .social-profile-page.letterboxd-style .lb-content>*{animation:lbFadeUp .45s cubic-bezier(.2,.7,.2,1) both;}
 .social-profile-page.letterboxd-style .lb-rating-card{transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s !important;}
-.social-profile-page.letterboxd-style .lb-rating-card:hover{transform:translateY(-6px) scale(1.04) !important;box-shadow:0 14px 30px rgba(0,0,0,.55);}
+.social-profile-page.letterboxd-style .lb-rating-card:hover{transform:translateY(-6px) scale(1.04) !important;box-shadow:0 14px 30px var(--ratings-theme-shadow, rgba(0,0,0,.55));}
 .social-profile-page.letterboxd-style .lb-rating-card:active{transform:scale(.95) !important;}
 .social-profile-page.letterboxd-style .lb-favorite-slot.filled{transition:transform .2s,box-shadow .2s;}
-.social-profile-page.letterboxd-style .lb-favorite-slot.filled:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 12px 26px rgba(0,0,0,.5);}
+.social-profile-page.letterboxd-style .lb-favorite-slot.filled:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 12px 26px var(--ratings-theme-shadow, rgba(0,0,0,.5));}
 .social-profile-page.letterboxd-style .lb-favorite-slot.filled:active{transform:scale(.95);}
-.lb-toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:#00e054;color:#14181c;font-weight:700;padding:12px 22px;border-radius:30px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;transition:opacity .3s,transform .3s;z-index:2147483647;font-size:14px;}
+.lb-toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);background:var(--ratings-theme-primary, #00e054);color:var(--ratings-theme-on-accent, #14181c);font-weight:700;padding:12px 22px;border-radius:30px;box-shadow:0 10px 30px var(--ratings-theme-shadow, rgba(0,0,0,.5));opacity:0;transition:opacity .3s,transform .3s;z-index:2147483647;font-size:14px;}
 .lb-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 .social-profile-page.letterboxd-style .lb-stars-wrap{cursor:help;}
 /* ===== visual overhaul ===== */
 .social-profile-page.letterboxd-style,.social-profile-page.letterboxd-style .social-profile-container.letterboxd{overscroll-behavior:contain;}
-.social-profile-page.letterboxd-style[data-bg="aurora"] .social-profile-container.letterboxd{background:linear-gradient(125deg,#0b1622,#15212e,#241a35,#0b1622)!important;background-size:400% 400%!important;animation:lbAurora 24s ease infinite;}
-.social-profile-page.letterboxd-style[data-bg="sunset"] .social-profile-container.letterboxd{background:linear-gradient(125deg,#1a1320,#3a1c2a,#1a2340,#10131a)!important;background-size:400% 400%!important;animation:lbAurora 26s ease infinite;}
-.social-profile-page.letterboxd-style[data-bg="emerald"] .social-profile-container.letterboxd{background:linear-gradient(125deg,#08130f,#0f241c,#10262e,#08130f)!important;background-size:400% 400%!important;animation:lbAurora 28s ease infinite;}
-.social-profile-page.letterboxd-style[data-bg="mono"] .social-profile-container.letterboxd{background:#101418!important;}
+.social-profile-page.letterboxd-style[data-bg="aurora"] .social-profile-container.letterboxd{background:linear-gradient(125deg,var(--ratings-theme-canvas, #0b1622),var(--ratings-theme-canvas, #15212e),var(--ratings-theme-control, #241a35),var(--ratings-theme-canvas, #0b1622))!important;background-size:400% 400%!important;animation:lbAurora 24s ease infinite;}
+.social-profile-page.letterboxd-style[data-bg="sunset"] .social-profile-container.letterboxd{background:linear-gradient(125deg,var(--ratings-theme-canvas, #1a1320),var(--ratings-theme-control, #3a1c2a),var(--ratings-theme-control, #1a2340),var(--ratings-theme-canvas, #10131a))!important;background-size:400% 400%!important;animation:lbAurora 26s ease infinite;}
+.social-profile-page.letterboxd-style[data-bg="emerald"] .social-profile-container.letterboxd{background:linear-gradient(125deg,var(--ratings-theme-canvas, #08130f),var(--ratings-theme-canvas, #0f241c),var(--ratings-theme-canvas, #10262e),var(--ratings-theme-canvas, #08130f))!important;background-size:400% 400%!important;animation:lbAurora 28s ease infinite;}
+.social-profile-page.letterboxd-style[data-bg="mono"] .social-profile-container.letterboxd{background:var(--ratings-theme-canvas, #101418)!important;}
 @keyframes lbAurora{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 /* glass side cards */
-.social-profile-page.letterboxd-style .lb-side-card{background:rgba(32,40,49,.5)!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.08)!important;}
+.social-profile-page.letterboxd-style .lb-side-card{background:var(--ratings-theme-canvas, rgba(32,40,49,.5))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--ratings-theme-border, rgba(255,255,255,.08))!important;}
 /* poster drop shadows + hover glow (regular shadows, no mirror reflection) */
-.social-profile-page.letterboxd-style .lb-poster-img{box-shadow:0 6px 18px rgba(0,0,0,.5);}
-.social-profile-page.letterboxd-style .lb-poster-card:hover .lb-poster-img{box-shadow:0 0 0 2px #00e054,0 18px 40px rgba(0,224,84,.3);}
-.social-profile-page.letterboxd-style .lb-favorite-slot.filled{box-shadow:0 6px 18px rgba(0,0,0,.5);}
-.social-profile-page.letterboxd-style .lb-rev2-poster{box-shadow:0 5px 14px rgba(0,0,0,.45);}
-.social-profile-page.letterboxd-style .lb-rating-card .lb-rating-poster{box-shadow:0 5px 14px rgba(0,0,0,.45);}
+.social-profile-page.letterboxd-style .lb-poster-img{box-shadow:0 6px 18px var(--ratings-theme-shadow, rgba(0,0,0,.5));}
+.social-profile-page.letterboxd-style .lb-poster-card:hover .lb-poster-img{box-shadow:0 0 0 2px var(--ratings-theme-shadow, #00e054),0 18px 40px rgba(0,224,84,.3);}
+.social-profile-page.letterboxd-style .lb-favorite-slot.filled{box-shadow:0 6px 18px var(--ratings-theme-shadow, rgba(0,0,0,.5));}
+.social-profile-page.letterboxd-style .lb-rev2-poster{box-shadow:0 5px 14px var(--ratings-theme-shadow, rgba(0,0,0,.45));}
+.social-profile-page.letterboxd-style .lb-rating-card .lb-rating-poster{box-shadow:0 5px 14px var(--ratings-theme-shadow, rgba(0,0,0,.45));}
 /* gradient avatar + title */
-.social-profile-page.letterboxd-style .lb-avatar{background:linear-gradient(135deg,#00e054,#1aa3ff)!important;box-shadow:0 8px 30px rgba(0,224,84,.35);}
+.social-profile-page.letterboxd-style .lb-avatar{background:linear-gradient(135deg,var(--ratings-theme-primary, #00e054),#1aa3ff)!important;box-shadow:0 8px 30px rgba(0,224,84,.35);}
 /* Display typography for the profile name.
    This used to be a gradient clipped to the text (-webkit-text-fill-color:transparent). Over a
    header photo or video that renders as washed-out grey, and it silently defeated the
@@ -3779,7 +3780,7 @@
   /* Large text needs NEGATIVE tracking; the old +0.5px was working against the size. */
   letter-spacing:-0.02em;
   line-height:1.1;
-  color:#fff;
+  color:var(--ratings-theme-text, #fff);
   -webkit-text-fill-color:currentColor;
   background:none;
   font-optical-sizing:auto;
@@ -3793,45 +3794,45 @@
 }
 /* section title accent diamond */
 .social-profile-page.letterboxd-style .lb-sec-title{display:flex;align-items:center;}
-.social-profile-page.letterboxd-style .lb-sec-title::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:#00e054;margin-right:10px;transform:rotate(45deg);box-shadow:0 0 9px #00e054;}
+.social-profile-page.letterboxd-style .lb-sec-title::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--ratings-theme-primary, #00e054);margin-right:10px;transform:rotate(45deg);box-shadow:0 0 9px var(--ratings-theme-shadow, #00e054);}
 /* star glow */
-.social-profile-page.letterboxd-style .lb-star.full,.social-profile-page.letterboxd-style .lb-star.half{color:#00e054;text-shadow:0 0 6px rgba(0,224,84,.45);}
+.social-profile-page.letterboxd-style .lb-star.full,.social-profile-page.letterboxd-style .lb-star.half{color:var(--ratings-theme-accent, #00e054);text-shadow:0 0 6px rgba(0,224,84,.45);}
 /* background picker */
-.social-profile-page.letterboxd-style .lb-bg-menu{position:absolute;right:0;top:46px;background:#1a212a;border:1px solid #2c3440;border-radius:12px;padding:10px;display:flex;gap:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);z-index:20;}
+.social-profile-page.letterboxd-style .lb-bg-menu{position:absolute;right:0;top:46px;background:var(--ratings-theme-canvas, #1a212a);border:1px solid var(--ratings-theme-border, #2c3440);border-radius:12px;padding:10px;display:flex;gap:8px;box-shadow:0 12px 32px var(--ratings-theme-shadow, rgba(0,0,0,.55));z-index:20;}
 .social-profile-page.letterboxd-style .lb-bg-swatch{width:34px;height:34px;border-radius:9px;cursor:pointer;border:2px solid transparent;transition:transform .15s,border-color .15s,box-shadow .2s;}
-.social-profile-page.letterboxd-style .lb-bg-swatch:hover{transform:scale(1.14);box-shadow:0 6px 16px rgba(0,0,0,.5);}
-.social-profile-page.letterboxd-style .lb-bg-aurora{background:linear-gradient(125deg,#15212e,#241a35);}
-.social-profile-page.letterboxd-style .lb-bg-sunset{background:linear-gradient(125deg,#3a1c2a,#1a2340);}
-.social-profile-page.letterboxd-style .lb-bg-emerald{background:linear-gradient(125deg,#0f241c,#10262e);}
-.social-profile-page.letterboxd-style .lb-bg-mono{background:#101418;border:1px solid #2c3440;}
+.social-profile-page.letterboxd-style .lb-bg-swatch:hover{transform:scale(1.14);box-shadow:0 6px 16px var(--ratings-theme-shadow, rgba(0,0,0,.5));}
+.social-profile-page.letterboxd-style .lb-bg-aurora{background:linear-gradient(125deg,var(--ratings-theme-canvas, #15212e),var(--ratings-theme-control, #241a35));}
+.social-profile-page.letterboxd-style .lb-bg-sunset{background:linear-gradient(125deg,var(--ratings-theme-control, #3a1c2a),var(--ratings-theme-control, #1a2340));}
+.social-profile-page.letterboxd-style .lb-bg-emerald{background:linear-gradient(125deg,var(--ratings-theme-canvas, #0f241c),var(--ratings-theme-canvas, #10262e));}
+.social-profile-page.letterboxd-style .lb-bg-mono{background:var(--ratings-theme-canvas, #101418);border:1px solid var(--ratings-theme-border, #2c3440);}
 .social-profile-page.letterboxd-style .lb-toolbar-btn{transition:transform .15s,background .2s,color .2s;}
 .social-profile-page.letterboxd-style .lb-toolbar-btn:hover{transform:translateY(-2px);}
 /* three-dot more menu - anchored under its button */
-.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu{position:absolute;right:0;top:calc(100% + 6px);left:auto;min-width:140px;background:#1a212a;border:1px solid #2c3440;border-radius:10px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none;z-index:30;}
+.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu{position:absolute;right:0;top:calc(100% + 6px);left:auto;min-width:140px;background:var(--ratings-theme-canvas, #1a212a);border:1px solid var(--ratings-theme-border, #2c3440);border-radius:10px;padding:6px;box-shadow:0 12px 32px var(--ratings-theme-shadow, rgba(0,0,0,.55));display:none;z-index:30;}
 .social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu.visible{display:block;}
-.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:#dfe7ee;padding:9px 11px;border-radius:7px;cursor:pointer;font-size:13px;transition:background .15s;}
-.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu button:hover{background:#e0354b;color:#fff;}
+.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--ratings-theme-text, #dfe7ee);padding:9px 11px;border-radius:7px;cursor:pointer;font-size:13px;transition:background .15s;}
+.social-profile-page.letterboxd-style .lb-more-wrap .lb-more-menu button:hover{background:#e0354b;color:var(--ratings-theme-text, #fff);}
 /* review like/dislike buttons */
 .social-profile-page.letterboxd-style .lb-rev-likes{display:inline-flex;align-items:center;gap:10px;}
-.social-profile-page.letterboxd-style .lb-rev-vote{background:transparent;border:0;color:#8fa3b5;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;transition:background .15s,color .15s,transform .12s;}
-.social-profile-page.letterboxd-style .lb-rev-vote:hover{background:#2c3440;color:#fff;}
+.social-profile-page.letterboxd-style .lb-rev-vote{background:transparent;border:0;color:var(--ratings-theme-muted, #8fa3b5);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;transition:background .15s,color .15s,transform .12s;}
+.social-profile-page.letterboxd-style .lb-rev-vote:hover{background:var(--ratings-theme-hover, #2c3440);color:var(--ratings-theme-text, #fff);}
 .social-profile-page.letterboxd-style .lb-rev-vote:active{transform:scale(.9);}
-.social-profile-page.letterboxd-style .lb-rev-vote.active.up{color:#00e054;}
+.social-profile-page.letterboxd-style .lb-rev-vote.active.up{color:var(--ratings-theme-accent, #00e054);}
 .social-profile-page.letterboxd-style .lb-rev-vote.active.down{color:#e0354b;}
 .social-profile-page.letterboxd-style .lb-rev-vote[disabled]{opacity:.4;cursor:default;}
 /* add-a-film search results: sections + add button */
-.social-profile-page.letterboxd-style .lb-am-section{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#8fa3b5;margin:10px 0 4px;font-weight:700;}
-.social-profile-page.letterboxd-style .lb-am-hint{color:#8fa3b5;font-size:12px;padding:8px 2px;line-height:1.5;}
-.social-profile-page.letterboxd-style .lb-am-add{margin-left:auto;background:#2c3440;color:#cfe;border:0;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .12s,color .15s;}
-.social-profile-page.letterboxd-style .lb-am-add:hover{background:#00e054;color:#14181c;}
+.social-profile-page.letterboxd-style .lb-am-section{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ratings-theme-muted, #8fa3b5);margin:10px 0 4px;font-weight:700;}
+.social-profile-page.letterboxd-style .lb-am-hint{color:var(--ratings-theme-muted, #8fa3b5);font-size:12px;padding:8px 2px;line-height:1.5;}
+.social-profile-page.letterboxd-style .lb-am-add{margin-left:auto;background:var(--ratings-theme-control, #2c3440);color:var(--ratings-theme-text, #cfe);border:0;border-radius:7px;padding:5px 9px;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .12s,color .15s;}
+.social-profile-page.letterboxd-style .lb-am-add:hover{background:var(--ratings-theme-primary, #00e054);color:var(--ratings-theme-on-accent, #14181c);}
 .social-profile-page.letterboxd-style .lb-am-add:active{transform:scale(.92);}
-.social-profile-page.letterboxd-style .lb-am-add.req:hover{background:#1aa3ff;color:#fff;}
+.social-profile-page.letterboxd-style .lb-am-add.req:hover{background:#1aa3ff;color:var(--ratings-theme-text, #fff);}
 /* row chooser popup (fixed to viewport) */
-.lb-addrow-menu{position:fixed;z-index:2147483647;background:#1a212a;border:1px solid #2c3440;border-radius:12px;padding:8px;min-width:180px;box-shadow:0 16px 40px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:3px;}
-.lb-addrow-menu .lb-addrow-title{font-size:11px;color:#8fa3b5;padding:4px 8px 6px;border-bottom:1px solid #2c3440;margin-bottom:4px;}
-.lb-addrow-menu button{background:transparent;border:0;color:#dfe7ee;text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;transition:background .15s,color .15s;}
-.lb-addrow-menu button:hover{background:#00e054;color:#14181c;}
-.lb-addrow-menu button.newrow{color:#00e054;}
+.lb-addrow-menu{position:fixed;z-index:2147483647;background:var(--ratings-theme-surface, #1a212a);border:1px solid var(--ratings-theme-border, #2c3440);border-radius:12px;padding:8px;min-width:180px;box-shadow:0 16px 40px var(--ratings-theme-shadow, rgba(0,0,0,.6));display:flex;flex-direction:column;gap:3px;}
+.lb-addrow-menu .lb-addrow-title{font-size:11px;color:var(--ratings-theme-muted, #8fa3b5);padding:4px 8px 6px;border-bottom:1px solid var(--ratings-theme-border, #2c3440);margin-bottom:4px;}
+.lb-addrow-menu button{background:transparent;border:0;color:var(--ratings-theme-text, #dfe7ee);text-align:left;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;transition:background .15s,color .15s;}
+.lb-addrow-menu button:hover{background:var(--ratings-theme-primary, #00e054);color:var(--ratings-theme-on-accent, #14181c);}
+.lb-addrow-menu button.newrow{color:var(--ratings-theme-accent, #00e054);}
 .lb-addrow-menu button.newrow:hover{color:#14181c;}
 /* drag-to-reorder affordance */
 .social-profile-page.letterboxd-style .lb-favorite-slot.filled[draggable="true"]{cursor:grab;}
@@ -3840,9 +3841,9 @@
 .social-profile-page.letterboxd-style .lb-row-scroll{position:relative;}
 .social-profile-page.letterboxd-style .lb-favorites-grid{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;}
 .social-profile-page.letterboxd-style .lb-favorites-grid::-webkit-scrollbar{display:none;height:0;}
-.social-profile-page.letterboxd-style .lb-row-arrow{position:absolute;top:calc(50% - 12px);transform:translateY(-50%);z-index:6;width:40px;height:64px;border:0;border-radius:10px;background:rgba(8,12,16,.5);color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .2s,background .2s,transform .15s;}
+.social-profile-page.letterboxd-style .lb-row-arrow{position:absolute;top:calc(50% - 12px);transform:translateY(-50%);z-index:6;width:40px;height:64px;border:0;border-radius:10px;background:var(--ratings-theme-canvas, rgba(8,12,16,.5));color:var(--ratings-theme-text, #fff);font-size:30px;line-height:1;cursor:pointer;opacity:0;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .2s,background .2s,transform .15s;}
 .social-profile-page.letterboxd-style .lb-row-scroll:hover .lb-row-arrow{opacity:1;}
-.social-profile-page.letterboxd-style .lb-row-arrow:hover{background:rgba(0,224,84,.9);color:#14181c;}
+.social-profile-page.letterboxd-style .lb-row-arrow:hover{background:var(--ratings-theme-control, rgba(0,224,84,.9));color:#14181c;}
 .social-profile-page.letterboxd-style .lb-row-arrow:active{transform:translateY(-50%) scale(.9);}
 .social-profile-page.letterboxd-style .lb-row-arrow.left{left:-6px;}
 .social-profile-page.letterboxd-style .lb-row-arrow.right{right:-6px;}
@@ -5008,8 +5009,8 @@
             t.className = 'ratings-toast';
             t.textContent = String(msg);
             t.style.cssText = 'position:fixed;left:50%;bottom:40px;transform:translateX(-50%);max-width:90vw;' +
-                'background:rgba(30,30,30,.95);color:#fff;padding:10px 18px;border-radius:6px;font-size:14px;' +
-                'box-shadow:0 4px 16px rgba(0,0,0,.5);z-index:2147483647;opacity:0;transition:opacity .25s;' +
+                'background:var(--ratings-theme-surface, rgba(30,30,30,.95));color:var(--ratings-theme-text, #fff);padding:10px 18px;border-radius:6px;font-size:14px;' +
+                'box-shadow:0 4px 16px var(--ratings-theme-shadow, rgba(0,0,0,.5));z-index:2147483647;opacity:0;transition:opacity .25s;' +
                 'pointer-events:none;text-align:center;';
             document.body.appendChild(t);
             setTimeout(function () { t.style.opacity = '1'; }, 10);
@@ -8242,7 +8243,7 @@
                 '<div class="lb-settings-field">' +
                 '<label>' + RatingsPlugin.t('headerMediaHint') + '</label>' +
                 '<input type="file" id="settingsHeaderMedia" accept="image/gif,video/mp4,video/webm" onchange="RatingsPlugin.uploadHeaderMedia(this)" />' +
-                '<div id="settingsHeaderMediaStatus" class="lb-settings-hint" style="margin-top:6px;color:#9ab;">' + (profile.headerMediaUrl ? (RatingsPlugin.t('currentlySet').replace('{type}', profile.headerMediaType === 'video' ? 'video' : 'GIF')) : RatingsPlugin.t('noneSet')) + '</div>' +
+                '<div id="settingsHeaderMediaStatus" class="lb-settings-hint" style="margin-top:6px;color:var(--ratings-theme-muted, #9ab);">' + (profile.headerMediaUrl ? (RatingsPlugin.t('currentlySet').replace('{type}', profile.headerMediaType === 'video' ? 'video' : 'GIF')) : RatingsPlugin.t('noneSet')) + '</div>' +
                 '<button class="lb-btn-cancel" id="settingsHeaderMediaRemove" style="margin-top:8px;' + (profile.headerMediaUrl ? '' : 'display:none;') + '" onclick="RatingsPlugin.removeHeaderMedia()">' + RatingsPlugin.t('removeHeaderBackground') + '</button>' +
                 '</div>' +
                 '</div>' +
@@ -10904,13 +10905,13 @@
                 left: 50%;
                 transform: translateX(-50%);
                 background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
-                color: white;
+                color: var(--ratings-theme-text, white);
                 padding: 16px 28px;
                 border-radius: 12px;
                 font-size: 15px;
                 font-weight: 500;
                 z-index: 999999;
-                box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+                box-shadow: 0 8px 32px var(--ratings-theme-shadow, rgba(0,0,0,0.3));
                 animation: selfRatingToastIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
                 max-width: 90vw;
                 text-align: center;
@@ -11704,7 +11705,7 @@
                         <button id="requestMediaModalClose" type="button">&times;</button>
                         <div id="requestMediaModalTitle">${RatingsPlugin.t('requestMedia')}</div>
                         <div id="requestMediaModalBody">
-                            <p style="text-align: center; color: #999;">${RatingsPlugin.t('loading')}</p>
+                            <p style="text-align: center; color: var(--ratings-theme-muted, #999);">${RatingsPlugin.t('loading')}</p>
                         </div>
                     </div>
                 `;
@@ -12605,9 +12606,9 @@
                 document.head.appendChild(styleEl);
             }
 
-            const bgColor = style.transparentBg ? 'transparent' : style.groupBackground;
-            const borderStyle = style.noBorder ? 'none' : `1px solid ${style.groupBorderColor}`;
-            const glowShadow = style.glowEffect ? `box-shadow: 0 0 15px ${style.glowColor} !important;` : '';
+            const bgColor = style.transparentBg ? 'transparent' : `var(--ratings-theme-surface, ${style.groupBackground})`;
+            const borderStyle = style.noBorder ? 'none' : `1px solid var(--ratings-theme-border, ${style.groupBorderColor})`;
+            const glowShadow = style.glowEffect ? `box-shadow: 0 0 15px var(--ratings-theme-shadow, ${style.glowColor}) !important;` : '';
             const iconOpacity = (style.iconOpacity || 100) / 100;
             const overallOpacity = (style.overallOpacity !== undefined ? style.overallOpacity : 100) / 100;
             const searchFieldBg = style.searchFieldMatchGroupBg ? bgColor : style.searchFieldBackground;
@@ -12634,7 +12635,7 @@
                 #ratingsButtonGroup #chatBtn,
                 #ratingsButtonGroup #friendsBtn,
                 #ratingsButtonGroup #profileBtn {
-                    color: ${style.buttonColor} !important;
+                    color: var(--ratings-theme-text, ${style.buttonColor}) !important;
                     opacity: ${iconOpacity} !important;
                 }
 
@@ -12642,31 +12643,31 @@
                 #ratingsButtonGroup svg,
                 #ratingsButtonGroup button svg,
                 #ratingsButtonGroup .ratingsGroupBtn svg {
-                    fill: ${style.buttonColor} !important;
+                    fill: var(--ratings-theme-text, ${style.buttonColor}) !important;
                     opacity: ${iconOpacity} !important;
                 }
 
                 /* Language badge text */
                 #ratingsButtonGroup #languageBtn .lang-code,
                 #ratingsButtonGroup .lang-code {
-                    color: ${style.languageTextColor} !important;
+                    color: var(--ratings-theme-muted, ${style.languageTextColor}) !important;
                 }
 
                 /* Search field styling */
                 #ratingsButtonGroup #headerSearchField {
-                    background: ${searchFieldBg} !important;
+                    background: var(--ratings-theme-control, ${searchFieldBg}) !important;
                     border-radius: 15px !important;
                 }
 
                 #ratingsButtonGroup #headerSearchField,
                 #ratingsButtonGroup #headerSearchField input,
                 #ratingsButtonGroup #headerSearchInput {
-                    color: ${style.buttonColor} !important;
+                    color: var(--ratings-theme-text, ${style.buttonColor}) !important;
                     opacity: ${iconOpacity} !important;
                 }
 
                 #ratingsButtonGroup #headerSearchField svg {
-                    fill: ${style.buttonColor} !important;
+                    fill: var(--ratings-theme-text, ${style.buttonColor}) !important;
                 }
 
                 /* Hover states for ALL buttons */
@@ -12680,7 +12681,7 @@
                 #ratingsButtonGroup #chatBtn:hover,
                 #ratingsButtonGroup #friendsBtn:hover,
                 #ratingsButtonGroup #profileBtn:hover {
-                    background: ${style.buttonHoverBg} !important;
+                    background: var(--ratings-theme-hover, ${style.buttonHoverBg}) !important;
                     opacity: 1 !important;
                 }
 
@@ -12695,7 +12696,7 @@
                 @media screen and (max-width: 600px) {
                     #ratingsButtonGroup.ratings-menu-open {
                         background: ${bgColor} !important;
-                        ${style.glowEffect ? `box-shadow: 0 2px 10px ${style.glowColor} !important;` : ''}
+                        ${style.glowEffect ? `box-shadow: 0 2px 10px var(--ratings-theme-shadow, ${style.glowColor}) !important;` : ''}
                     }
                 }
             `;
@@ -12717,13 +12718,13 @@
                 document.head.appendChild(styleEl);
             }
 
-            const borderStyle = config.borderEnabled ? `border: 1px solid ${config.borderColor} !important;` : '';
-            const glowStyle = config.glowEffect ? `box-shadow: 0 0 15px ${config.glowColor} !important;` : '';
+            const borderStyle = config.borderEnabled ? `border: 1px solid var(--ratings-theme-border, ${config.borderColor}) !important;` : '';
+            const glowStyle = config.glowEffect ? `box-shadow: 0 0 15px var(--ratings-theme-shadow, ${config.glowColor}) !important;` : '';
 
             styleEl.textContent = `
                 /* Star widget container */
                 .ratings-plugin-container {
-                    background: ${config.background} !important;
+                    background: var(--ratings-theme-surface, ${config.background}) !important;
                     border-radius: ${config.borderRadius}px !important;
                     ${borderStyle}
                     ${glowStyle}
@@ -12731,28 +12732,28 @@
 
                 /* Star colors */
                 .ratings-plugin-star {
-                    color: ${config.emptyColor} !important;
+                    color: var(--ratings-theme-empty, ${config.emptyColor}) !important;
                 }
 
                 .ratings-plugin-star.filled {
-                    color: ${config.filledColor} !important;
+                    color: var(--ratings-theme-accent, ${config.filledColor}) !important;
                 }
 
                 .ratings-plugin-star:hover,
                 .ratings-plugin-star.hover {
-                    color: ${config.hoverColor} !important;
+                    color: var(--ratings-theme-accent, ${config.hoverColor}) !important;
                 }
 
                 /* Half-filled state for 5-star mode */
                 .ratings-plugin-star.half-filled {
-                    background: linear-gradient(90deg, ${config.filledColor} 50%, ${config.emptyColor} 50%) !important;
+                    background: linear-gradient(90deg, var(--ratings-theme-accent, ${config.filledColor}) 50%, var(--ratings-theme-empty, ${config.emptyColor}) 50%) !important;
                     -webkit-background-clip: text !important;
                     -webkit-text-fill-color: transparent !important;
                     background-clip: text !important;
                 }
 
                 .ratings-plugin-star.half-hover {
-                    background: linear-gradient(90deg, ${config.hoverColor} 50%, ${config.emptyColor} 50%) !important;
+                    background: linear-gradient(90deg, var(--ratings-theme-accent, ${config.hoverColor}) 50%, var(--ratings-theme-empty, ${config.emptyColor}) 50%) !important;
                     -webkit-background-clip: text !important;
                     -webkit-text-fill-color: transparent !important;
                     background-clip: text !important;
@@ -12760,7 +12761,7 @@
 
                 /* Rating stats text color */
                 .ratings-plugin-average {
-                    color: ${config.filledColor} !important;
+                    color: var(--ratings-theme-accent, ${config.filledColor}) !important;
                 }
 
                 ${config.customCSS}
@@ -12780,57 +12781,57 @@
                 document.head.appendChild(styleEl);
             }
 
-            const borderStyle = style.noBorder ? 'none' : `1px solid ${style.borderColor}`;
+            const borderStyle = style.noBorder ? 'none' : `1px solid var(--ratings-theme-border, ${style.borderColor})`;
             const overallOpacity = (style.overallOpacity !== undefined ? style.overallOpacity : 100) / 100;
 
             styleEl.textContent = `
                 /* User Review Card Base */
                 .user-review-card {
-                    background: ${style.background} !important;
+                    background: var(--ratings-theme-surface, ${style.background}) !important;
                     border: ${borderStyle} !important;
                     border-radius: ${style.borderRadius}px !important;
                     opacity: ${overallOpacity} !important;
                 }
 
                 .user-review-card:hover {
-                    background: ${style.hoverBackground} !important;
+                    background: var(--ratings-theme-hover, ${style.hoverBackground}) !important;
                 }
 
                 /* Username */
                 .user-review-username {
-                    color: ${style.usernameColor} !important;
+                    color: var(--ratings-theme-text, ${style.usernameColor}) !important;
                 }
 
                 /* Timestamp */
                 .user-review-timestamp {
-                    color: ${style.timestampColor} !important;
+                    color: var(--ratings-theme-muted, ${style.timestampColor}) !important;
                 }
 
                 /* Review Text */
                 .user-review-text {
-                    color: ${style.textColor} !important;
+                    color: var(--ratings-theme-text, ${style.textColor}) !important;
                 }
 
                 /* Gradient fade for truncated text */
                 .user-review-text.truncated::after {
-                    background: linear-gradient(transparent, ${style.background}) !important;
+                    background: linear-gradient(transparent, var(--ratings-theme-surface, ${style.background})) !important;
                 }
 
                 /* Rating Stars */
                 .user-review-rating {
-                    color: ${style.ratingColor} !important;
+                    color: var(--ratings-theme-accent, ${style.ratingColor}) !important;
                 }
                 .user-review-rating-star {
-                    color: ${style.ratingColor} !important;
+                    color: var(--ratings-theme-accent, ${style.ratingColor}) !important;
                 }
 
                 /* Action Buttons */
                 .user-review-action-btn {
-                    color: ${style.actionBtnColor} !important;
+                    color: var(--ratings-theme-muted, ${style.actionBtnColor}) !important;
                 }
 
                 .user-review-action-btn:hover {
-                    color: ${style.actionBtnHoverColor} !important;
+                    color: var(--ratings-theme-accent, ${style.actionBtnHoverColor}) !important;
                 }
 
                 /* Liked Button */
@@ -14320,12 +14321,12 @@
                             <div id="mediaManagementSettings" style="display: none;">
                                 <div class="settings-section">
                                     <h3>${self.t('mediaIncludeTypes')}</h3>
-                                    <p style="color: #888; font-size: 12px; margin-bottom: 10px;">${self.t('mediaTypesHint')}</p>
+                                    <p style="color: var(--ratings-theme-muted, #888); font-size: 12px; margin-bottom: 10px;">${self.t('mediaTypesHint')}</p>
                                     <div id="mediaTypeCheckboxes"></div>
                                 </div>
                             </div>
                             <div id="mediaManagementBody">
-                                <p style="text-align: center; color: #999; padding: 20px;">${self.t('mediaLoading')}</p>
+                                <p style="text-align: center; color: var(--ratings-theme-muted, #999); padding: 20px;">${self.t('mediaLoading')}</p>
                             </div>
                             <div id="mediaManagementPagination"></div>
                         </div>
@@ -14608,7 +14609,7 @@
             const sortBy = document.getElementById('mediaSortBy')?.value || 'dateAdded';
             const sortOrder = document.getElementById('mediaSortOrder')?.value || 'desc';
 
-            body.innerHTML = `<p style="text-align: center; color: #999; padding: 20px;">${self.t('mediaLoading')}</p>`;
+            body.innerHTML = `<p style="text-align: center; color: var(--ratings-theme-muted, #999); padding: 20px;">${self.t('mediaLoading')}</p>`;
 
             const baseUrl = ApiClient.serverAddress();
             const userId = ApiClient.getCurrentUserId();
@@ -14796,7 +14797,7 @@
             startIndex = startIndex || 0;
 
             if (!items || items.length === 0) {
-                container.innerHTML = `<p style="text-align: center; color: #999; padding: 20px;">${self.t('mediaNoResults')}</p>`;
+                container.innerHTML = `<p style="text-align: center; color: var(--ratings-theme-muted, #999); padding: 20px;">${self.t('mediaNoResults')}</p>`;
                 return;
             }
 
@@ -15106,7 +15107,7 @@
             // Increment request ID to cancel any pending loadMediaList
             const thisRequestId = ++self.mediaListState.requestId;
 
-            body.innerHTML = `<p style="text-align: center; color: #999; padding: 20px;">${self.t('mediaLoading')}</p>`;
+            body.innerHTML = `<p style="text-align: center; color: var(--ratings-theme-muted, #999); padding: 20px;">${self.t('mediaLoading')}</p>`;
             pagination.style.display = 'none';
             pagination.innerHTML = '';
 
@@ -15136,7 +15137,7 @@
                 }
 
                 if (!deletions || deletions.length === 0) {
-                    body.innerHTML = `<p style="text-align: center; color: #999; padding: 40px;">${self.t('mediaNoScheduled') || 'No scheduled deletions'}</p>`;
+                    body.innerHTML = `<p style="text-align: center; color: var(--ratings-theme-muted, #999); padding: 40px;">${self.t('mediaNoScheduled') || 'No scheduled deletions'}</p>`;
                     return;
                 }
 
@@ -15204,12 +15205,12 @@
                                 </div>
                                 <span class="media-item-type ${self.escapeHtml(itemType).toLowerCase()}">${self.escapeHtml(itemType)}</span>
                             </td>
-                            <td style="color: #888;">${self.escapeHtml(scheduledBy)}</td>
+                            <td style="color: var(--ratings-theme-muted, #888);">${self.escapeHtml(scheduledBy)}</td>
                             <td>
                                 <span class="scheduled-time-badge" style="background: ${urgencyColor};">
                                     ${formatTimeLeft(deleteAt)}
                                 </span>
-                                <div style="font-size: 11px; color: #666; margin-top: 4px;">
+                                <div style="font-size: 11px; color: var(--ratings-theme-muted, #666); margin-top: 4px;">
                                     ${deleteDate.toLocaleDateString()} ${deleteDate.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                                 </div>
                             </td>
@@ -15416,7 +15417,7 @@
 
             // If we haven't loaded available types yet, fetch from server
             if (!self.availableMediaTypes) {
-                container.innerHTML = '<p style="color: #888;">' + RatingsPlugin.t('loadingAvailableTypes') + '</p>';
+                container.innerHTML = '<p style="color: var(--ratings-theme-muted, #888);">' + RatingsPlugin.t('loadingAvailableTypes') + '</p>';
                 self.fetchAvailableMediaTypes().then(() => {
                     self.renderMediaTypeCheckboxes(container);
                 });
@@ -15617,7 +15618,7 @@
             const body = document.getElementById('mediaManagementBody');
             if (!body) return;
 
-            body.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">${self.t('diskLoading')}</div>`;
+            body.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--ratings-theme-muted, #888);">${self.t('diskLoading')}</div>`;
 
             try {
                 const baseUrl = ApiClient.serverAddress();
@@ -15802,7 +15803,7 @@
             const body = document.getElementById('mediaManagementBody');
             if (!body) return;
 
-            body.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">${self.t('duplicatesLoading')}</div>`;
+            body.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--ratings-theme-muted, #888);">${self.t('duplicatesLoading')}</div>`;
 
             try {
                 const baseUrl = ApiClient.serverAddress();
@@ -15838,7 +15839,7 @@
                 };
 
                 if (!duplicates || duplicates.length === 0) {
-                    body.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">${self.t('duplicatesNone')}</div>` + keptNote;
+                    body.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--ratings-theme-muted, #888);">${self.t('duplicatesNone')}</div>` + keptNote;
                     bindShowKept();
                     return;
                 }
@@ -15877,7 +15878,7 @@
                         html += `
                             <div class="duplicate-item${index === 0 ? ' is-keeper' : ''}" data-item-id="${dupId}">
                                 <div class="duplicate-info">
-                                    <div class="duplicate-name">${self.escapeHtml(item.Name)} <span style="color:#888">[${self.escapeHtml(item.Quality)}]</span></div>
+                                    <div class="duplicate-name">${self.escapeHtml(item.Name)} <span style="color:var(--ratings-theme-muted, #888)">[${self.escapeHtml(item.Quality)}]</span></div>
                                     <div class="duplicate-path">${self.escapeHtml(item.Path || self.t('unknown'))}</div>
                                     <div class="duplicate-size">${item.SizeGB} GB</div>
                                 </div>
@@ -15967,7 +15968,7 @@
                                 group.remove();
                             }
                             if (!body.querySelector('.duplicate-group')) {
-                                body.innerHTML = `<div style="text-align: center; padding: 40px; color: #888;">${self.t('duplicatesNone')}</div>`;
+                                body.innerHTML = `<div style="text-align: center; padding: 40px; color: var(--ratings-theme-muted, #888);">${self.t('duplicatesNone')}</div>`;
                             }
                         } catch (error) {
                             console.error('Error deleting duplicate:', error);
@@ -16425,7 +16426,7 @@
                     visibility: visible !important;
                     opacity: 1 !important;
                     z-index: 9999;
-                    background-color: #0b0b0b;
+                    background-color: var(--ratings-theme-surface, #0b0b0b);
                 `;
 
                 // Insert directly into body to avoid being affected by page transitions
@@ -16448,7 +16449,7 @@
 
                 // Build results HTML
                 let html = `
-                    <h2 style="color: #fff; margin-bottom: 20px;">Search Results for "${self.escapeHtml(query)}" (${searchItems.length} found)</h2>
+                    <h2 style="color: var(--ratings-theme-text, #fff); margin-bottom: 20px;">Search Results for "${self.escapeHtml(query)}" (${searchItems.length} found)</h2>
                     <div class="itemsContainer vertical-wrap" style="display: flex; flex-wrap: wrap; gap: 20px;">
                 `;
 
@@ -16970,7 +16971,7 @@
                 ${notesHtml}
                 <button class="request-submit-btn" id="submitRequestBtn">${submitText}</button>
                 <div class="user-requests-title">${this.t('yourRequests') || 'Your Requests'}</div>
-                <div id="userRequestsList"><p style="text-align: center; color: #999;">${this.t('loadingRequests') || 'Loading...'}</p></div>
+                <div id="userRequestsList"><p style="text-align: center; color: var(--ratings-theme-muted, #999);">${this.t('loadingRequests') || 'Loading...'}</p></div>
             `;
 
             // Attach language selector handler (only if it exists)
@@ -17002,7 +17003,7 @@
             const tabContent = document.getElementById('adminTabContent');
             if (!tabContent) return;
 
-            tabContent.innerHTML = '<p style="text-align: center; color: #999;">' + this.t('loading') + '</p>';
+            tabContent.innerHTML = '<p style="text-align: center; color: var(--ratings-theme-muted, #999);">' + this.t('loading') + '</p>';
 
             // Reuse renderAdminInterface logic but target tabContent
             const showLangSwitch = config.ShowLanguageSwitch !== false;
@@ -17728,7 +17729,7 @@
                     <button class="request-submit-btn" id="submitRequestBtn">${submitText}</button>
                 </div>
                 <div class="user-requests-title">${this.t('yourRequests')}</div>
-                <div id="userRequestsList"><p style="text-align: center; color: #999;">${this.t('loadingRequests')}</p></div>
+                <div id="userRequestsList"><p style="text-align: center; color: var(--ratings-theme-muted, #999);">${this.t('loadingRequests')}</p></div>
             `;
 
             // Check if user is banned from media requests
@@ -17780,7 +17781,7 @@
 
             if (!listContainer) return;
 
-            listContainer.innerHTML = '<p style="text-align: center; color: #999;">' + this.t('loadingRequests') + '</p>';
+            listContainer.innerHTML = '<p style="text-align: center; color: var(--ratings-theme-muted, #999);">' + this.t('loadingRequests') + '</p>';
 
             // Fetch user's own requests, deletion requests, and ban status
             Promise.all([
@@ -17790,7 +17791,7 @@
             ]).then(([userRequests, deletionRequests, deletionBanInfo]) => {
 
                 if (userRequests.length === 0) {
-                    listContainer.innerHTML = '<p style="text-align: center; color: #999;">' + self.t('noRequests') + '</p>';
+                    listContainer.innerHTML = '<p style="text-align: center; color: var(--ratings-theme-muted, #999);">' + self.t('noRequests') + '</p>';
                     return;
                 }
 
@@ -18205,7 +18206,7 @@
             if (!modalBody || !modalTitle) return;
 
             modalTitle.textContent = this.t('manageRequests');
-            modalBody.innerHTML = '<p style="text-align: center; color: #999;">' + this.t('loading') + '</p>';
+            modalBody.innerHTML = '<p style="text-align: center; color: var(--ratings-theme-muted, #999);">' + this.t('loading') + '</p>';
 
             // Fetch config and then render with tabs
             self.getConfig().then(config => {
@@ -18956,7 +18957,7 @@
             const tabContent = document.getElementById('adminTabContent');
             if (!tabContent) return;
 
-            tabContent.innerHTML = '<p style="text-align: center; color: #999;">' + this.t('loading') + '</p>';
+            tabContent.innerHTML = '<p style="text-align: center; color: var(--ratings-theme-muted, #999);">' + this.t('loading') + '</p>';
 
             this.fetchDeletionRequests().then(requests => {
                 if (requests.length === 0) {
@@ -19019,7 +19020,7 @@
                     html += `
                         <div class="deletion-request-item ${isPending ? '' : 'resolved'}">
                             <div class="deletion-request-info">
-                                <div class="deletion-request-title">${self.escapeHtml((request.title ?? request.Title))} <span style="font-size:10px;color:#999;font-weight:400;">[${typeLabel}]</span></div>
+                                <div class="deletion-request-title">${self.escapeHtml((request.title ?? request.Title))} <span style="font-size:10px;color:var(--ratings-theme-muted, #999);font-weight:400;">[${typeLabel}]</span></div>
                                 <div class="deletion-request-meta">
                                     <span class="deletion-request-user">${self.escapeHtml((request.username ?? request.Username))}</span>
                                     <span> • ${self.apiField(request, 'type') ? self.escapeHtml(self.apiField(request, 'type')) : ''}</span>
@@ -19183,7 +19184,7 @@
                 const reason = r.reason ? self.escapeHtml(r.reason) : '-';
                 itemsHtml += `
                     <div style="margin-bottom:${i < reasons.length - 1 ? '12px' : '0'} !important;">
-                        <div style="font-size:11px !important;color:#999 !important;margin-bottom:4px !important;">${admin}${date ? ' • ' + date : ''}</div>
+                        <div style="font-size:11px !important;color:var(--ratings-theme-muted, #999) !important;margin-bottom:4px !important;">${admin}${date ? ' • ' + date : ''}</div>
                         <div class="rejection-reason-popup-text">${reason}</div>
                     </div>
                 `;
@@ -19290,7 +19291,7 @@
                     <div class="ban-section-title">${self.t('bannedUsers')}</div>`;
 
                 if (bans.length === 0) {
-                    html += `<div style="font-size:11px;color:#666;margin-bottom:8px;">${self.t('noBannedUsers')}</div>`;
+                    html += `<div style="font-size:11px;color:var(--ratings-theme-muted, #666);margin-bottom:8px;">${self.t('noBannedUsers')}</div>`;
                 } else {
                     bans.forEach(ban => {
                         const expires = self.apiField(ban, 'expiresAt')
@@ -20673,7 +20674,7 @@
                     left: 0 !important;
                     right: 0 !important;
                     z-index: 1000 !important;
-                    background: #101010 !important;
+                    background: var(--ratings-theme-surface, #101010) !important;
                 `;
             }
 
@@ -20705,10 +20706,10 @@
                 bottom: 0 !important;
                 width: 100% !important;
                 overflow-y: auto !important;
-                background: #141414 !important;
+                background: var(--ratings-theme-surface, #141414) !important;
                 z-index: 100 !important;
             `;
-            netflixContainer.innerHTML = '<div class="netflix-loading" style="color: white; text-align: center; padding: 50px; font-size: 18px;">' + RatingsPlugin.t('loadingGenres') + '</div>';
+            netflixContainer.innerHTML = '<div class="netflix-loading" style="color: var(--ratings-theme-text, white); text-align: center; padding: 50px; font-size: 18px;">' + RatingsPlugin.t('loadingGenres') + '</div>';
 
             // Insert directly into body as fixed overlay
             document.body.appendChild(netflixContainer);
@@ -20771,7 +20772,7 @@
                     .sort((a, b) => b[1].length - a[1].length)
                     .slice(0, 15); // Limit to top 15 genres
                 if (sortedGenres.length === 0) {
-                    container.innerHTML = '<div class="netflix-loading" style="color: white; padding: 50px; text-align: center;">' + RatingsPlugin.t('noGenresFound') + '</div>';
+                    container.innerHTML = '<div class="netflix-loading" style="color: var(--ratings-theme-text, white); padding: 50px; text-align: center;">' + RatingsPlugin.t('noGenresFound') + '</div>';
                     return;
                 }
 
@@ -21734,7 +21735,7 @@
                         ? 'No matching rated items found in this library'
                         : 'No rated items found';
                     const grid = self.showSortedGrid(nativeContainer);
-                    grid.innerHTML = '<div style="padding: 20px; text-align: center; color: #999; width: 100%;">' + msg + '</div>';
+                    grid.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--ratings-theme-muted, #999); width: 100%;">' + msg + '</div>';
                     self.librarySortState.active = true;
                     self.librarySortState.totalPages = 0;
                     const existingPagination = document.getElementById('ratingsSortPagination');
@@ -21819,7 +21820,7 @@
             prevBtn.onclick = () => self.sortLibraryCards(state.direction, state.sortField, state.page - 1);
 
             const pageInfo = document.createElement('span');
-            pageInfo.style.cssText = 'color: #999; font-size: 14px;';
+            pageInfo.style.cssText = 'color: var(--ratings-theme-muted, #999); font-size: 14px;';
             const start = (state.page - 1) * 100 + 1;
             const end = Math.min(state.page * 100, state.totalCount);
             pageInfo.textContent = `${start}-${end} of ${state.totalCount}`;
@@ -22531,7 +22532,7 @@
                                                 <option value="2">${this.t('modLevel2')}</option>
                                                 <option value="3">${this.t('modLevel3')}</option>
                                             </select>
-                                            <button type="button" class="chat-mod-apply-btn" id="chatModApplyModBtn" style="background:#00a4dc;">${this.t('modApply')}</button>
+                                            <button type="button" class="chat-mod-apply-btn" id="chatModApplyModBtn" style="background:var(--ratings-theme-primary, #00a4dc);">${this.t('modApply')}</button>
                                         </div>
                                     </div>
                                     <!-- Style Controls -->
@@ -22570,7 +22571,7 @@
                                     </div>
                                     <div class="chat-mod-action-buttons" style="margin-bottom:16px;">
                                         <button class="chat-mod-cancel-btn" id="chatModStyleResetBtn">${this.t('modResetStyle')}</button>
-                                        <button class="chat-mod-apply-btn" id="chatModStyleApplyBtn" style="background:#00a4dc;">${this.t('modApplyStyle')}</button>
+                                        <button class="chat-mod-apply-btn" id="chatModStyleApplyBtn" style="background:var(--ratings-theme-primary, #00a4dc);">${this.t('modApplyStyle')}</button>
                                     </div>
                                     <!-- Penalty Controls -->
                                     <div class="chat-mod-action-label">${this.t('modPenalties')}</div>
@@ -23868,7 +23869,7 @@
                     self.renderGifs(gifs);
                 })
                 .catch(function () {
-                    document.getElementById('chatGifList').innerHTML = '<div style="color:#888;padding:10px;">Failed to load GIFs</div>';
+                    document.getElementById('chatGifList').innerHTML = '<div style="color:var(--ratings-theme-muted, #888);padding:10px;">Failed to load GIFs</div>';
                 });
         },
 
@@ -23880,7 +23881,7 @@
             const container = document.getElementById('chatGifList');
 
             if (!gifs || gifs.length === 0) {
-                container.innerHTML = '<div style="color:#888;padding:10px;">' + RatingsPlugin.t('noGifsFound') + '</div>';
+                container.innerHTML = '<div style="color:var(--ratings-theme-muted, #888);padding:10px;">' + RatingsPlugin.t('noGifsFound') + '</div>';
                 return;
             }
 
@@ -25428,7 +25429,7 @@
                 if (addSection) addSection.style.display = canManageMods ? '' : 'none';
 
                 if (!mods || mods.length === 0) {
-                    list.innerHTML = '<div style="color:#666;font-size:12px;">' + self.t('modNoModerators') + '</div>';
+                    list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + self.t('modNoModerators') + '</div>';
                 } else {
                     list.innerHTML = mods.map(function (mod) {
                         const levelBadge = '<span class="chat-mod-level" style="background:' + self.getModLevelColor(mod.level) + ';">L' + mod.level + '</span>';
@@ -25462,7 +25463,7 @@
             })
             .catch(function () {
                 const list = document.getElementById('chatModeratorList');
-                if (list) list.innerHTML = '<div style="color:#666;font-size:12px;">' + self.t('modNoModerators') + '</div>';
+                if (list) list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + self.t('modNoModerators') + '</div>';
             });
         },
 
@@ -25499,7 +25500,7 @@
                 const list = document.getElementById('chatActionsList');
                 if (!list) return;
                 if (!actions || actions.length === 0) {
-                    list.innerHTML = '<div style="color:#666;font-size:12px;">' + self.t('modNoActions') + '</div>';
+                    list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + self.t('modNoActions') + '</div>';
                 } else {
                     list.innerHTML = actions.map(function (action) {
                         // Handle both PascalCase and camelCase from API
@@ -25548,7 +25549,7 @@
             })
             .catch(function () {
                 const list = document.getElementById('chatActionsList');
-                if (list) list.innerHTML = '<div style="color:#666;font-size:12px;">' + self.t('modNoActions') + '</div>';
+                if (list) list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + self.t('modNoActions') + '</div>';
             });
         },
 
@@ -25702,7 +25703,7 @@
                 const list = document.getElementById('chatBannedList');
                 if (!list) return; // Element doesn't exist in new mod panel
                 if (!bans || bans.length === 0) {
-                    list.innerHTML = '<div style="color:#666;font-size:12px;">' + RatingsPlugin.t('noBannedUsers') + '</div>';
+                    list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + RatingsPlugin.t('noBannedUsers') + '</div>';
                 } else {
                     list.innerHTML = bans.map(function (ban) {
                         const banTypeBadge = '<span class="chat-ban-type" style="background:' + self.getBanTypeColor(ban.banType) + ';">' + ban.banType + '</span>';
@@ -25723,7 +25724,7 @@
             })
             .catch(function () {
                 var list = document.getElementById('chatBannedList');
-                if (list) list.innerHTML = '<div style="color:#666;font-size:12px;">' + RatingsPlugin.t('noBannedUsers') + '</div>';
+                if (list) list.innerHTML = '<div style="color:var(--ratings-theme-muted, #666);font-size:12px;">' + RatingsPlugin.t('noBannedUsers') + '</div>';
             });
         },
 
@@ -26927,7 +26928,7 @@
                 const odtherUserId = user.id || user.Id || '';
                 const initial = userName.charAt(0).toUpperCase();
                 // Use initials only - don't try to load avatar images (causes 404 spam)
-                const avatarHtml = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#444;color:#fff;font-weight:bold;">' + this.escapeHtml(initial) + '</div>';
+                const avatarHtml = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--ratings-theme-control, #444);color:var(--ratings-theme-text, #fff);font-weight:bold;">' + this.escapeHtml(initial) + '</div>';
                 return `
                     <div class="chat-user-autocomplete-item${index === this.dmAutocompleteIndex ? ' selected' : ''}" data-user-id="${this.escapeHtml(String(odtherUserId))}" data-user-name="${this.escapeHtml(userName)}" data-user-avatar="">
                         <div class="chat-user-autocomplete-avatar">${avatarHtml}</div>

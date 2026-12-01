@@ -2401,6 +2401,7 @@ namespace Jellyfin.Plugin.Ratings.Api
                     ShowLanguageSwitch = config?.ShowLanguageSwitch ?? true,
                     ShowHeaderLanguageButton = config?.ShowHeaderLanguageButton ?? true,
                     ShowRatingsShortcutsInToolbar = config?.ShowRatingsShortcutsInToolbar ?? false,
+                    FollowJellyfinBranding = config?.FollowJellyfinBranding ?? false,
                     ShowSearchButton = config?.ShowSearchButton ?? true,
                     SearchExcludeEpisodes = config?.SearchExcludeEpisodes ?? true,
                     ShowNotificationToggle = config?.ShowNotificationToggle ?? true,

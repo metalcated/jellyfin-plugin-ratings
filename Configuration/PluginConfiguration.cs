@@ -261,6 +261,11 @@ namespace Jellyfin.Plugin.Ratings.Configuration
         public bool ShowRatingsShortcutsInToolbar { get; set; }
 
         /// <summary>
+        /// Gets or sets a value indicating whether Ratings uses the Jellyfin branding palette.
+        /// </summary>
+        public bool FollowJellyfinBranding { get; set; }
+
+        /// <summary>
         /// Gets or sets a value indicating whether the search button is shown in the header.
         /// </summary>
         public bool ShowSearchButton { get; set; }
