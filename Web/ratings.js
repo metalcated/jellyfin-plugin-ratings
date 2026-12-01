@@ -664,9 +664,8 @@
             // Initialize unified button group container first
             this.initButtonGroup();
 
-            // Collapse that group into a dropdown on phone-sized screens (discussion #71).
-            // Created after the group exists; the CSS keeps it inert on desktop.
-            this.initMobileMenu();
+            // Keep a single fixed-size toolbar action on all screen sizes.
+            this.initHeaderMenu();
 
             // Initialize buttons in order: search first, language right after, then others
             this.initSearchField(config);
@@ -10559,7 +10558,8 @@
                 if (profileTooltip) avatarDiv.title = profileTooltip;
 
                 var avatarImg = document.createElement('img');
-                avatarImg.src = avatarUrl;
+                avatarImg.loading = 'lazy';
+                avatarImg.decoding = 'async';
                 avatarImg.alt = '';
                 avatarImg.onerror = function() {
                     this.style.display = 'none';
@@ -10570,8 +10570,9 @@
                 var avatarPlaceholder = document.createElement('span');
                 avatarPlaceholder.className = 'user-review-avatar-placeholder';
                 avatarPlaceholder.style.display = 'none';
-                avatarPlaceholder.textContent = '👤';
+                avatarPlaceholder.textContent = (review.UserName || review.userName || '').trim().charAt(0).toUpperCase() || '?';
                 avatarDiv.appendChild(avatarPlaceholder);
+                avatarImg.src = avatarUrl;
                 header.appendChild(avatarDiv);
 
                 // User link
@@ -12147,10 +12148,17 @@
             }
         },
 
-        addTooltipToButton: function (button, textKey) {
+        addTooltipToButton: function (button, textKey, fallback = textKey) {
             const self = this;
+            const label = () => {
+                const translated = self.t(textKey);
+                return translated === textKey ? fallback : translated;
+            };
+            if (!button.hasAttribute('aria-label')) {
+                button.setAttribute('aria-label', label());
+            }
             button.addEventListener('mouseenter', function () {
-                self.showHeaderTooltip(button, self.t(textKey));
+                self.showHeaderTooltip(button, label());
             });
             button.addEventListener('mouseleave', function () {
                 self.hideHeaderTooltip();
@@ -12284,11 +12292,13 @@
 
             let slotElement;
             this._placeHeaderGroup = () => {
-                const slot = this.isOnLoginPage() ? null : this.resolveHeaderSlot();
+                const route = window.location.hash;
+                const slot = route.startsWith('#/video') || this.isOnLoginPage() ? null : this.resolveHeaderSlot();
                 const parent = slot ? slot.el : parking;
                 const toggle = this._headerToggleEl;
 
-                if (slotElement && (!slot || slotElement !== slot.el)) {
+                if (slotElement && slotElement !== slot?.el) {
+                    this._closeHeaderMenu?.();
                     slotElement.removeAttribute('data-ratings-header-slot');
                 }
                 slotElement = slot ? slot.el : null;
@@ -12303,8 +12313,8 @@
                 }
                 if (toggle) {
                     toggle.classList.toggle('ratings-modern-header', !!(slot && slot.modern));
-                    if (toggle.parentElement !== parent) {
-                        parent.insertBefore(toggle, group.nextSibling);
+                    if (toggle.nextElementSibling !== group) {
+                        parent.insertBefore(toggle, group);
                     }
                 }
                 document.body.classList.toggle('ratings-search-mounted', !!(slot && this._headerSearchField));
@@ -12342,22 +12352,6 @@
             }
         },
 
-        // Keep in sync with the compact header media query in ratings.css.
-        MOBILE_MENU_MAX_WIDTH: 1100,
-
-        /**
-         * Collapses the plugin's header buttons into a dropdown on small screens.
-         *
-         * Suggested in discussion #71 by @chosqui: with search, language, profile, requests,
-         * notifications, latest media, media management, chat and friends all in the header, a
-         * phone runs out of room and buttons get clipped or wrap badly.
-         *
-         * Implementation note: this does NOT move anything in the DOM. The existing
-         * #ratingsButtonGroup simply becomes the dropdown panel via a CSS class, so every button
-         * keeps its parent, its event handlers and its unread badges, and buttons created later
-         * (they are added asynchronously as their config arrives) land in the panel automatically
-         * with no re-scan. That also means no MutationObserver and no polling timer are needed.
-         */
         /**
          * Flags the ElegantFin skin on <html> so its compatibility CSS can be scoped to it.
          *
@@ -12397,7 +12391,7 @@
             return found;
         },
 
-        initMobileMenu: function () {
+        initHeaderMenu: function () {
             const self = this;
 
             const group = self._headerGroup;
@@ -12409,14 +12403,14 @@
             toggle.id = 'ratingsMenuToggle';
             toggle.type = 'button';
             toggle.className = 'paper-icon-button-light';
-            toggle.title = self.t('menu') || 'Menu';
+            toggle.title = self.t('ratings') || 'Ratings';
             toggle.setAttribute('aria-label', toggle.title);
             toggle.setAttribute('aria-controls', group.id);
             toggle.setAttribute('aria-expanded', 'false');
             toggle.style.position = 'relative';
             toggle.innerHTML =
                 '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-                '<path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>' +
+                '<path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8-6.1-3.4-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>' +
                 '<span class="ratings-menu-dot"></span>';
 
             const position = () => {
@@ -12452,18 +12446,22 @@
                 }
             };
 
-            self._closeMobileMenu = () => setOpen(false);
+            self._closeHeaderMenu = () => setOpen(false);
 
             // Once at startup so the layout is right before the menu is ever opened.
             self.detectSkinCompat();
 
             toggle.addEventListener('click', (e) => {
                 e.stopPropagation();
-                setOpen(!group.classList.contains('ratings-menu-open'));
+                const open = !group.classList.contains('ratings-menu-open');
+                setOpen(open);
+                if (open && e.detail === 0) {
+                    [...group.querySelectorAll('button, input, [tabindex="0"]')]
+                        .find(control => control.getClientRects().length && !control.disabled)?.focus();
+                }
             });
 
-            // Tapping a button inside the panel should dismiss it, but not when the tap was
-            // aimed at the search box - that would close the menu before typing.
+            // Keep the panel open while using its search box.
             group.addEventListener('click', (e) => {
                 if (!group.classList.contains('ratings-menu-open')) {
                     return;
@@ -12489,12 +12487,15 @@
             });
 
             document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
+                if (e.key === 'Escape' && group.classList.contains('ratings-menu-open')) {
+                    const returnFocus = group.contains(document.activeElement);
                     setOpen(false);
+                    if (returnFocus) toggle.focus({ preventScroll: true });
                 }
             });
 
             window.addEventListener('hashchange', () => setOpen(false));
+            window.addEventListener('popstate', () => setOpen(false));
 
             // Reposition rather than recompute on every frame, and only while open.
             let frame = null;
@@ -12509,18 +12510,7 @@
                 });
             };
 
-            window.addEventListener('resize', () => {
-                // Leaving mobile width: drop the open state so the inline row is never left
-                // wearing the panel's positioning.
-                if (window.innerWidth > self.MOBILE_MENU_MAX_WIDTH) {
-                    setOpen(false);
-                    group.style.top = '';
-                    group.style.left = '';
-                    return;
-                }
-
-                reposition();
-            });
+            window.addEventListener('resize', reposition);
 
             window.addEventListener('scroll', reposition, true);
 
@@ -12571,7 +12561,7 @@
 
             styleEl.textContent = `
                 /* Group container */
-                #ratingsButtonGroup {
+                #ratingsButtonGroup.ratings-menu-open {
                     background: ${bgColor} !important;
                     border: ${borderStyle} !important;
                     border-radius: ${style.groupBorderRadius}px !important;
@@ -12650,7 +12640,7 @@
                    source order - so the panel lost its rounded ends however the stylesheet asked
                    for them. Shape belongs to ratings.css; this only carries the user's colours. */
                 @media screen and (max-width: 600px) {
-                    #ratingsButtonGroup {
+                    #ratingsButtonGroup.ratings-menu-open {
                         background: ${bgColor} !important;
                         ${style.glowEffect ? `box-shadow: 0 2px 10px ${style.glowColor} !important;` : ''}
                     }
@@ -22291,97 +22281,58 @@
             this.pollDMUnread();
         },
 
-        /**
-         * Inject chat button in place of cast button
-         */
+        /** Add chat to the Ratings menu after chat initialization. */
         injectChatButton: function () {
             const self = this;
-            let attempts = 0;
+            const buttonGroup = self._headerGroup;
+            if (!buttonGroup || document.getElementById('chatBtn')) return;
 
-            const tryInject = function () {
-                attempts++;
-                const buttonGroup = document.getElementById('ratingsButtonGroup');
-                if (buttonGroup && !document.getElementById('chatBtn')) {
-                    // Create chat button - same structure as Latest Media button
-                    const chatBtn = document.createElement('button');
-                    chatBtn.id = 'chatBtn';
-                    chatBtn.className = 'ratingsGroupBtn';
-                    chatBtn.setAttribute('type', 'button');
-                    chatBtn.style.position = 'relative';
-                    // SVG chat bubble icon + badge inside (like Latest Media)
-                    chatBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px;">
-                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
-                    </svg><span id="chatDMBadge" class="chat-dm-badge"></span>`;
-                    chatBtn.onclick = function () {
-                        self.toggleChat();
-                    };
-
-                    // Insert into button group
-                    buttonGroup.appendChild(chatBtn);
-
-                    // Add tooltip
-                    self.addTooltipToButton(chatBtn, 'liveChat');
-
-                    return;
-                }
-
-                if (attempts < 30) {
-                    setTimeout(tryInject, 1000);
-                }
+            const chatBtn = document.createElement('button');
+            chatBtn.id = 'chatBtn';
+            chatBtn.className = 'ratingsGroupBtn';
+            chatBtn.setAttribute('type', 'button');
+            chatBtn.style.position = 'relative';
+            // SVG chat bubble icon + badge inside (like Latest Media)
+            chatBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px;">
+                <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+            </svg><span id="chatDMBadge" class="chat-dm-badge"></span>`;
+            chatBtn.onclick = function () {
+                self.toggleChat();
             };
 
-            setTimeout(tryInject, 2000);
+            // Insert into button group
+            buttonGroup.appendChild(chatBtn);
+
+            // Add tooltip
+            self.addTooltipToButton(chatBtn, 'liveChat');
         },
 
-        /**
-         * Inject profile button in header
-         */
+        /** Add the profile shortcut when enabled in the server configuration. */
         injectProfileButton: function () {
             const self = this;
-
-            // Check config first
             self.getConfig().then(function (config) {
-                if (config.ShowHeaderProfileButton === false) {
-                    return; // Don't create profile button
-                }
+                const buttonGroup = self._headerGroup;
+                if (config.ShowHeaderProfileButton === false || !buttonGroup || document.getElementById('profileBtn')) return;
 
-                let attempts = 0;
-
-                const tryInject = function () {
-                    attempts++;
-
-                    const buttonGroup = document.getElementById('ratingsButtonGroup');
-                    if (buttonGroup && !document.getElementById('profileBtn')) {
-                        // Create profile button
-                        const profileBtn = document.createElement('button');
-                        profileBtn.id = 'profileBtn';
-                        profileBtn.className = 'ratingsGroupBtn';
-                        profileBtn.setAttribute('type', 'button');
-                        profileBtn.title = 'My Profile';
-                        // Person icon SVG
-                        profileBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px;">
-                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
-                        </svg>`;
-                        profileBtn.onclick = function () {
-                            // Open current user's profile
-                            var currentUserId = ApiClient.getCurrentUserId();
-                            if (currentUserId) {
-                                self.showProfilePage(currentUserId);
-                            }
-                        };
-
-                        // Add to the button group; CSS `order` places it right after the language/globe button.
-                        buttonGroup.appendChild(profileBtn);
-
-                        return;
-                    }
-
-                    if (attempts < 30) {
-                        setTimeout(tryInject, 1000);
+                const profileBtn = document.createElement('button');
+                profileBtn.id = 'profileBtn';
+                profileBtn.className = 'ratingsGroupBtn';
+                profileBtn.setAttribute('type', 'button');
+                profileBtn.title = 'My Profile';
+                // Person icon SVG
+                profileBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width:24px;height:24px;">
+                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                </svg>`;
+                profileBtn.onclick = function () {
+                    // Open current user's profile
+                    var currentUserId = ApiClient.getCurrentUserId();
+                    if (currentUserId) {
+                        self.showProfilePage(currentUserId);
                     }
                 };
 
-                setTimeout(tryInject, 2000);
+                buttonGroup.appendChild(profileBtn);
+                self.addTooltipToButton(profileBtn, 'profile', profileBtn.title);
             });
         },
 
